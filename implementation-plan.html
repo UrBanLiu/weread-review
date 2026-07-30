@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微信读书阅读复盘工具 — 实施计划</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --border: #e5e5e5;
+    --accent: #534AB7;
+    --accent-light: #EEEDFE;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --coral: #993C1D;
+    --coral-light: #FAECE7;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --code-bg: #f5f5f5;
+    --radius: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+    padding: 40px 20px;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .subtitle { color: var(--text-muted); font-size: 15px; margin-bottom: 40px; }
+  h2 {
+    font-size: 20px; font-weight: 600; margin: 40px 0 16px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+  h3 { font-size: 17px; font-weight: 600; margin: 28px 0 12px; color: var(--text); }
+  h4 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; color: var(--text); }
+  p { margin-bottom: 12px; }
+  ul, ol { margin: 8px 0 16px 24px; }
+  li { margin-bottom: 6px; }
+  code {
+    background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
+    font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 13px;
+  }
+  pre {
+    background: var(--code-bg); padding: 16px; border-radius: var(--radius);
+    overflow-x: auto; margin: 12px 0; border: 1px solid var(--border);
+  }
+  pre code {
+    background: none; padding: 0; font-size: 13px; line-height: 1.6;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 24px; margin: 16px 0;
+  }
+  .card-accent { border-left: 4px solid var(--accent); }
+  .card-teal { border-left: 4px solid var(--teal); }
+  .card-amber { border-left: 4px solid var(--amber); }
+  .card-coral { border-left: 4px solid var(--coral); }
+  .card-blue { border-left: 4px solid var(--blue); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th { text-align: left; padding: 10px 12px; background: var(--code-bg); font-weight: 600; border-bottom: 2px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: #fafafa; }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 500; margin-right: 4px;
+  }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-teal { background: var(--teal-light); color: var(--teal); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-coral { background: var(--coral-light); color: var(--coral); }
+  .badge-purple { background: var(--accent-light); color: var(--accent); }
+  .badge-gray { background: #f0f0f0; color: #666; }
+  .phase {
+    display: flex; align-items: flex-start; gap: 16px; margin: 20px 0;
+  }
+  .phase-num {
+    flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 16px; color: white;
+  }
+  .phase-content { flex: 1; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; text-align: center;
+  }
+  .stat-num { font-size: 24px; font-weight: 600; color: var(--accent); }
+  .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  .toc {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 28px; margin-bottom: 40px;
+  }
+  .toc-title { font-weight: 600; margin-bottom: 12px; font-size: 16px; }
+  .toc ol { margin: 0 0 0 20px; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .note {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius);
+    padding: 12px 16px; margin: 12px 0; font-size: 14px;
+  }
+  .note strong { color: #92400e; }
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+  .footer { text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>微信读书阅读复盘工具</h1>
+<p class="subtitle">从数据采集到智能复盘的完整实施计划</p>
+
+<div class="toc">
+  <div class="toc-title">目录</div>
+  <ol>
+    <li><a href="#overview">项目概述</a></li>
+    <li><a href="#data-access">数据接入方案</a></li>
+    <li><a href="#tech-stack">技术栈选型</a></li>
+    <li><a href="#database">数据库设计</a></li>
+    <li><a href="#roadmap">实施路线图</a></li>
+    <li><a href="#api-design">API 设计</a></li>
+    <li><a href="#llm">LLM 智能分析</a></li>
+    <li><a href="#calendar">日历可视化</a></li>
+    <li><a href="#reports">报告生成</a></li>
+    <li><a href="#deploy">部署方案</a></li>
+  </ol>
+</div>
+
+<h2 id="overview">1. 项目概述</h2>
+
+<p>这个工具的目标是：把你在微信读书中的阅读数据（划线、想法、阅读时长）变成<strong>可视化的日历</strong>和<strong>定期复盘报告</strong>，让阅读真正沉淀为知识体系。</p>
+
+<div class="grid-3">
+  <div class="stat-card">
+    <div class="stat-num">5</div>
+    <div class="stat-label">核心模块</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">4</div>
+    <div class="stat-label">实施阶段</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">7</div>
+    <div class="stat-label">数据表</div>
+  </div>
+</div>
+
+<p>核心功能拆解：</p>
+<ul>
+  <li><span class="badge badge-blue">采集</span> 定时从微信读书拉取书架、划线、想法、阅读统计</li>
+  <li><span class="badge badge-teal">存储</span> 本地 SQLite 持久化，增量同步，离线可用</li>
+  <li><span class="badge badge-purple">分析</span> LLM 每日整理思路，按主题聚类，生成周期报告</li>
+  <li><span class="badge badge-coral">展示</span> 阅读日历热力图 + 划线/想法浏览器 + 可视化报告</li>
+  <li><span class="badge badge-amber">自动化</span> 定时任务驱动采集和分析，无需手动干预</li>
+</ul>
+
+<div class="divider"></div>
+
+<h2 id="data-access">2. 数据接入方案</h2>
+
+<p>微信读书没有开放公开 API，但有三条可行路径。经过调研，推荐 <strong>方案 B（Cookie + CookieCloud）</strong> 作为主力方案。</p>
+
+<h3>方案对比</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%">方案</th>
+      <th style="width:30%">原理</th>
+      <th style="width:26%">优点</th>
+      <th style="width:26%">缺点</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-teal">方案 A</span><br>官方 Skills API</td>
+      <td>在 <code>weread.qq.com/r/weread-skills</code> 扫码获取 API Key，通过 <code>POST i.weread.qq.com/api/agent/gateway</code> 调用</td>
+      <td>官方合规、最稳定、Key 绑定用户身份不涉及密码</td>
+      <td>接口有限（目前确认有 /shelf/sync），阅读时长等数据可能不支持</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-purple">方案 B（推荐）</span><br>Cookie + CookieCloud</td>
+      <td>用浏览器 Cookie 模拟登录，调用 <code>weread.qq.com/web/*</code> 系列接口；CookieCloud 插件自动刷新 Cookie</td>
+      <td>接口最全（书架/划线/想法/章节/统计），社区项目验证可行</td>
+      <td>Cookie 会过期（CookieCloud 可解决），微信可能调整接口</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-gray">方案 C</span><br>mcp-server-weread</td>
+      <td>直接用开源的 MCP Server（npm 包），封装好了 4 个工具函数</td>
+      <td>开箱即用，支持 CookieCloud，可接入 Claude/Cursor</td>
+      <td>功能固定不可定制，缺少阅读统计接口</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>方案 B 的关键 API 端点</h3>
+
+<div class="card card-blue">
+<pre><code># 认证：Cookie 中的 wr_vid（用户ID）+ wr_skey（会话密钥）
+
+GET  /web/shelf                        # 书架页面（含全量书籍ID）
+POST /web/shelf/syncBook                # 批量同步书籍详情
+GET  /web/book/info?bookId={id}         # 单本书籍详情
+GET  /web/book/bookmarklist?bookId={id} # 划线列表
+GET  /web/book/reviewlist?bookId={id}   # 想法/评论列表
+POST /web/book/chapterInfos             # 章节目录结构
+GET  /web/shelf/friend/common           # 书架好友信息
+
+# 关键 Cookie 字段
+wr_vid    # 用户唯一标识（固定不变）
+wr_skey   # 会话密钥（有有效期，约7天）
+wr_gid    # 用户组ID
+wr_rt     # 刷新令牌</code></pre>
+</div>
+
+<h3>CookieCloud 配置流程</h3>
+<ol>
+  <li>安装 <a href="https://github.com/easychen/CookieCloud">CookieCloud</a> 浏览器插件（Chrome/Edge 商店可搜）</li>
+  <li>登录微信读书网页版 <code>weread.qq.com</code></li>
+  <li>在 CookieCloud 插件中配置：服务器地址 + 自动生成密码 + 同步域名填 <code>weread</code></li>
+  <li>开启保活：填入 <code>https://weread.qq.com</code>，插件自动刷新 Cookie</li>
+  <li>后端通过 CookieCloud API 拉取最新 Cookie，无需手动维护</li>
+</ol>
+
+<div class="note">
+  <strong>提示：</strong>可以自建 CookieCloud 服务器（Docker 一行命令），也可以使用社区公共服务器。自建更安全。
+</div>
+
+<div class="divider"></div>
+
+<h2 id="tech-stack">3. 技术栈选型</h2>
+
+<div class="card card-accent">
+<h4>后端 — Python FastAPI</h4>
+<ul>
+  <li><strong>FastAPI</strong>：异步高性能，自动生成 API 文档，适合数据采集 + API 服务</li>
+  <li><strong>httpx</strong>：异步 HTTP 客户端，调用微信读书接口</li>
+  <li><strong>SQLAlchemy 2.0</strong>：ORM，支持 SQLite/PostgreSQL 无缝切换</li>
+  <li><strong>APScheduler</strong>：定时任务调度（每小时采集、每日整理、每周报告）</li>
+  <li><strong>openai / litellm</strong>：LLM 调用（支持 OpenAI/DeepSeek/通义千问等）</li>
+</ul>
+</div>
+
+<div class="card card-coral">
+<h4>前端 — React + Vite</h4>
+<ul>
+  <li><strong>React 18</strong> + TypeScript：类型安全，生态丰富</li>
+  <li><strong>react-calendar-heatmap</strong> 或自研日历组件：阅读热力图</li>
+  <li><strong>ECharts</strong>：阅读统计图表（时长趋势、书籍分布、主题雷达图）</li>
+  <li><strong>TailwindCSS</strong>：快速构建干净 UI</li>
+  <li><strong>react-router</strong>：页面路由（日历 / 划线 / 想法 / 报告）</li>
+</ul>
+</div>
+
+<div class="card card-amber">
+<h4>数据 — SQLite（可升级 PostgreSQL）</h4>
+<ul>
+  <li><strong>SQLite</strong>：单文件数据库，零配置，本地优先，适合个人工具</li>
+  <li>数据量增大或需要多端同步时，可平滑迁移到 PostgreSQL</li>
+  <li>使用 Alembic 管理数据库迁移</li>
+</ul>
+</div>
+
+<div class="divider"></div>
+
+<h2 id="database">4. 数据库设计</h2>
+
+<div class="card">
+<pre><code>-- 书籍信息表
+CREATE TABLE books (
+    book_id      TEXT PRIMARY KEY,
+    title        TEXT NOT NULL,
+    author       TEXT,
+    translator   TEXT,
+    cover        TEXT,
+    category     TEXT,
+    publisher    TEXT,
+    publish_time TEXT,
+    isbn         TEXT,
+    intro        TEXT,
+    score        REAL DEFAULT 0,
+    finished     INTEGER DEFAULT 0,
+    created_at   INTEGER DEFAULT (strftime('%s','now')),
+    updated_at   INTEGER DEFAULT (strftime('%s','now'))
+);
+
+-- 划线表（书签/标注）
+CREATE TABLE highlights (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id       TEXT NOT NULL REFERENCES books(book_id),
+    chapter_uid   INTEGER,
+    chapter_title TEXT,
+    chapter_idx   INTEGER,
+    mark_text     TEXT NOT NULL,
+    style         INTEGER DEFAULT 0,   -- 0:波浪线 1:直线 2:高亮
+    color_style   INTEGER DEFAULT 0,
+    create_time   INTEGER NOT NULL,    -- 微信读书返回的毫秒时间戳
+    bookmark_id   TEXT,
+    book_range    TEXT,
+    created_at    INTEGER DEFAULT (strftime('%s','now'))
+);
+CREATE INDEX idx_highlights_book ON highlights(book_id);
+CREATE INDEX idx_highlights_time ON highlights(create_time);
+
+-- 想法/评论表
+CREATE TABLE thoughts (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id       TEXT NOT NULL REFERENCES books(book_id),
+    chapter_uid   INTEGER,
+    chapter_title TEXT,
+    content       TEXT NOT NULL,
+    review_id     TEXT,
+    review_type   INTEGER DEFAULT 0,   -- 0:想法 1:书评
+    create_time   INTEGER NOT NULL,
+    book_range    TEXT,
+    created_at    INTEGER DEFAULT (strftime('%s','now'))
+);
+CREATE INDEX idx_thoughts_book ON thoughts(book_id);
+CREATE INDEX idx_thoughts_time ON thoughts(create_time);
+
+-- 阅读记录表（每日聚合）
+CREATE TABLE reading_log (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id           TEXT NOT NULL REFERENCES books(book_id),
+    read_date         TEXT NOT NULL,       -- YYYY-MM-DD
+    read_time_seconds INTEGER DEFAULT 0,
+    read_progress     REAL DEFAULT 0,      -- 0.0 ~ 1.0
+    UNIQUE(book_id, read_date)
+);
+
+-- 每日思路整理（LLM 生成）
+CREATE TABLE daily_digests (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    digest_date      TEXT NOT NULL UNIQUE,  -- YYYY-MM-DD
+    content          TEXT NOT NULL,          -- Markdown 格式
+    highlights_count INTEGER DEFAULT 0,
+    thoughts_count   INTEGER DEFAULT 0,
+    books_count      INTEGER DEFAULT 0,
+    read_time_seconds INTEGER DEFAULT 0,
+    model_used       TEXT,
+    created_at       INTEGER DEFAULT (strftime('%s','now'))
+);
+
+-- 周期报告表
+CREATE TABLE reports (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    report_type  TEXT NOT NULL,   -- weekly / monthly / quarterly / yearly
+    period_start TEXT NOT NULL,
+    period_end   TEXT NOT NULL,
+    content      TEXT NOT NULL,   -- Markdown 格式
+    stats_json   TEXT,            -- 统计数据 JSON
+    model_used   TEXT,
+    created_at   INTEGER DEFAULT (strftime('%s','now'))
+);
+CREATE INDEX idx_reports_type ON reports(report_type, period_start);
+
+-- 主题聚类表
+CREATE TABLE topics (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    topic_name  TEXT NOT NULL,
+    description TEXT,
+    created_at  INTEGER DEFAULT (strftime('%s','now'))
+);
+
+CREATE TABLE topic_items (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    topic_id        INTEGER NOT NULL REFERENCES topics(id),
+    item_type       TEXT NOT NULL,   -- highlight / thought
+    item_id         INTEGER NOT NULL,
+    relevance_score REAL DEFAULT 0,
+    created_at      INTEGER DEFAULT (strftime('%s','now'))
+);</code></pre>
+</div>
+
+<div class="divider"></div>
+
+<h2 id="roadmap">5. 实施路线图</h2>
+
+<div class="phase">
+  <div class="phase-num" style="background: var(--blue);">1</div>
+  <div class="phase-content">
+    <h3>Phase 1 — 数据采集 MVP（1~2 周）</h3>
+    <p><span class="badge badge-blue">目标</span> 能从微信读书拉取数据并存入本地数据库</p>
+    <ul>
+      <li>搭建 Python FastAPI 项目骨架（目录结构、依赖管理、配置）</li>
+      <li>实现 CookieCloud 集成：从 CookieCloud 服务拉取最新 Cookie</li>
+      <li>实现微信读书 API 客户端：书架同步、划线拉取、想法拉取、章节信息</li>
+      <li>设计并创建 SQLite 数据库（上述 7 张表）</li>
+      <li>实现增量同步逻辑：只拉取上次同步后的新增数据</li>
+      <li>配置 APScheduler 定时任务：每 2 小时自动同步一次</li>
+      <li>编写同步状态 API：<code>GET /api/sync/status</code>、<code>POST /api/sync/trigger</code></li>
+    </ul>
+    <p><strong>交付物：</strong>一个能自动定时拉取微信读书数据的后端服务，数据存在本地 SQLite</p>
+  </div>
+</div>
+
+<div class="phase">
+  <div class="phase-num" style="background: var(--teal);">2</div>
+  <div class="phase-content">
+    <h3>Phase 2 — 前端可视化（2~3 周）</h3>
+    <p><span class="badge badge-teal">目标</span> 阅读日历 + 划线/想法浏览器</p>
+    <ul>
+      <li>搭建 React + Vite + TypeScript + TailwindCSS 前端项目</li>
+      <li>实现<strong>阅读日历热力图</strong>：类似 GitHub 贡献图，颜色深浅表示阅读时长</li>
+      <li>点击日历某天 → 展示当天阅读的书籍、划线、想法</li>
+      <li>实现<strong>划线浏览器</strong>：按书籍/按时间/按章节浏览所有划线，支持全文搜索</li>
+      <li>实现<strong>想法浏览器</strong>：按时间线展示所有想法，支持按书籍筛选</li>
+      <li>实现<strong>阅读统计面板</strong>：本月阅读时长、读完书籍数、划线数、想法数</li>
+      <li>实现书籍详情页：封面、进度、章节列表 + 该书所有划线和想法</li>
+    </ul>
+    <p><strong>交付物：</strong>一个能看到阅读日历、浏览所有划线和想法的 Web 应用</p>
+  </div>
+</div>
+
+<div class="phase">
+  <div class="phase-num" style="background: var(--accent);">3</div>
+  <div class="phase-content">
+    <h3>Phase 3 — LLM 智能分析（2~3 周）</h3>
+    <p><span class="badge badge-purple">目标</span> 每日思路整理 + 周期报告生成</p>
+    <ul>
+      <li>集成 LLM（推荐 DeepSeek 或 GPT-4o-mini，成本低、中文好）</li>
+      <li>实现<strong>每日思路整理</strong>：每天晚上自动汇总当天的划线和想法，LLM 生成结构化摘要
+        <ul>
+          <li>提取当天核心观点</li>
+          <li>发现想法之间的关联</li>
+          <li>提出值得深入思考的问题</li>
+        </ul>
+      </li>
+      <li>实现<strong>主题聚类</strong>：用 Embedding 向量化所有划线和想法，聚类成主题</li>
+      <li>实现<strong>周报生成</strong>：每周日自动生成，包含：
+        <ul>
+          <li>本周阅读概览（时长、书籍、划线数）</li>
+          <li>核心观点提炼</li>
+          <li>思路演变追踪（想法的变化轨迹）</li>
+          <li>下周阅读建议</li>
+        </ul>
+      </li>
+      <li>实现<strong>月报/季报/年报</strong>：更宏观的分析，包含阅读趋势、主题演进、知识图谱</li>
+    </ul>
+    <p><strong>交付物：</strong>每天自动生成思路整理，每周/月/季/年自动生成复盘报告</p>
+  </div>
+</div>
+
+<div class="phase">
+  <div class="phase-num" style="background: var(--coral);">4</div>
+  <div class="phase-content">
+    <h3>Phase 4 — 完善与部署（1~2 周）</h3>
+    <p><span class="badge badge-coral">目标</span> 打磨体验，一键部署</p>
+    <ul>
+      <li>报告导出：Markdown / PDF / 图片</li>
+      <li>数据备份与恢复：SQLite 导出/导入</li>
+      <li>Docker Compose 一键部署：后端 + 前端 + 定时任务</li>
+      <li>（可选）接入微信通知：每天思路整理推送到企业微信/Server酱</li>
+      <li>（可选）接入 Notion/Obsidian：自动同步划线和报告</li>
+    </ul>
+    <p><strong>交付物：</strong>一个可一键部署、日常无需维护的阅读复盘工具</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<h2 id="api-design">6. API 设计</h2>
+
+<h3>后端 API 端点</h3>
+
+<table>
+  <thead>
+    <tr><th>方法</th><th>路径</th><th>功能</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>GET</code></td><td><code>/api/calendar/{year}</code></td><td>获取某年每日阅读数据（用于日历热力图）</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/calendar/{year}/{month}/{day}</code></td><td>获取某天阅读详情（书籍、划线、想法）</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/books</code></td><td>书架列表（支持分页、筛选）</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/books/{bookId}</code></td><td>书籍详情 + 划线 + 想法</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/highlights</code></td><td>划线列表（支持按书籍/时间/关键词筛选）</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/thoughts</code></td><td>想法列表（支持按书籍/时间筛选）</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/stats/overview</code></td><td>阅读统计概览</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/digests/{date}</code></td><td>获取某天的思路整理</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/digests/generate</code></td><td>手动触发某天思路整理</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/reports?type=weekly&period=2026-W30</code></td><td>获取周期报告</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/reports/generate</code></td><td>手动触发报告生成</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/topics</code></td><td>主题聚类列表</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/sync/trigger</code></td><td>手动触发数据同步</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/sync/status</code></td><td>同步状态</td></tr>
+  </tbody>
+</table>
+
+<div class="divider"></div>
+
+<h2 id="llm">7. LLM 智能分析</h2>
+
+<h3>每日思路整理 — Prompt 设计</h3>
+
+<div class="card card-accent">
+<pre><code>你是一个阅读反思助手。以下是用户今天在微信读书中的所有划线和想法。
+
+## 今日阅读数据
+- 阅读书籍：{books_list}
+- 划线 {highlights_count} 条，想法 {thoughts_count} 条
+- 阅读时长：{read_time}
+
+## 划线内容
+{highlights_formatted}
+
+## 用户想法
+{thoughts_formatted}
+
+## 请生成结构化的每日思路整理
+
+### 格式要求：
+1. **核心观点**：提取今天阅读中最重要的 2~3 个观点
+2. **想法关联**：分析用户的想法之间是否存在逻辑关联或矛盾
+3. **思考延伸**：基于今天的阅读，提出 1~2 个值得深入思考的问题
+4. **一句话总结**：用一句话概括今天的阅读收获
+
+### 注意：
+- 用中文回答
+- 引用具体的划线内容来支撑分析
+- 不要泛泛而谈，要具体到用户读到的内容
+- 控制在 500 字以内</code></pre>
+</div>
+
+<h3>周报 — Prompt 设计要点</h3>
+
+<div class="card card-accent">
+<pre><code>你是一个阅读复盘助手。以下是用户本周的阅读数据。
+
+## 本周概览
+- 阅读天数：{days_read} / 7
+- 总阅读时长：{total_time}
+- 涉及书籍：{books_count} 本
+- 划线 {highlights_count} 条，想法 {thoughts_count} 条
+
+## 每日整理汇总
+{daily_digests_summary}
+
+## 本周所有想法
+{thoughts_of_week}
+
+## 请生成本周阅读复盘报告
+
+### 格式要求：
+1. **本周阅读概览**：数据总结 + 阅读节奏评价
+2. **核心主题**：本周阅读围绕哪些主题，各主题的进展
+3. **思路演变**：追踪用户想法在一周内的变化轨迹
+4. **知识连接**：不同书籍/章节之间的知识关联
+5. **行动建议**：下周值得继续深入的方向、推荐阅读的书
+6. **金句精选**：本周最值得回味的 3 条划线</code></pre>
+</div>
+
+<h3>LLM 选型建议</h3>
+
+<table>
+  <thead>
+    <tr><th>模型</th><th>优势</th><th>成本</th><th>推荐场景</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>DeepSeek-V3</td>
+      <td>中文理解强、性价比极高</td>
+      <td>约 ¥1/百万token</td>
+      <td><span class="badge badge-teal">推荐</span> 每日整理 + 周报</td>
+    </tr>
+    <tr>
+      <td>GPT-4o-mini</td>
+      <td>速度快、生态好</td>
+      <td>约 $0.15/百万token</td>
+      <td>备选方案</td>
+    </tr>
+    <tr>
+      <td>通义千问 Plus</td>
+      <td>国内访问稳定</td>
+      <td>约 ¥0.8/百万token</td>
+      <td>国内部署</td>
+    </tr>
+    <tr>
+      <td>本地 Ollama</td>
+      <td>完全离线、零成本</td>
+      <td>需要 GPU</td>
+      <td>隐私敏感场景</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="divider"></div>
+
+<h2 id="calendar">8. 日历可视化设计</h2>
+
+<h3>阅读热力图（核心视图）</h3>
+<p>类似 GitHub 贡献图，但数据维度更丰富：</p>
+<ul>
+  <li><strong>颜色深浅</strong>：当天阅读时长（0 分钟 = 空白，30 分钟 = 浅色，2 小时+ = 深色）</li>
+  <li><strong>悬停提示</strong>：显示日期、阅读时长、书籍数、划线数</li>
+  <li><strong>点击交互</strong>：展开当天详情面板（书籍列表 + 划线 + 想法）</li>
+  <li><strong>月份切换</strong>：支持查看历史月份</li>
+</ul>
+
+<h3>日历详情面板</h3>
+<p>点击某天后展示：</p>
+<ul>
+  <li>当天阅读的所有书籍（封面 + 阅读时长 + 进度变化）</li>
+  <li>当天新增的划线（按书籍分组，原文展示）</li>
+  <li>当天写下的想法（完整内容 + 对应的划线上下文）</li>
+  <li>当天的 LLM 思路整理（如果已生成）</li>
+</ul>
+
+<h3>推荐技术方案</h3>
+<ul>
+  <li>自研 SVG/Canvas 日历组件（灵活性最高）或使用 <code>react-calendar-heatmap</code></li>
+  <li>用 ECharts 的 heatmap 图表类型做阅读时长趋势</li>
+  <li>用 ECharts 的 pie/bar 做书籍分布、分类统计</li>
+</ul>
+
+<div class="divider"></div>
+
+<h2 id="reports">9. 报告生成机制</h2>
+
+<h3>报告周期与触发时机</h3>
+
+<table>
+  <thead>
+    <tr><th>报告类型</th><th>触发时间</th><th>数据范围</th><th>内容重点</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-blue">每日整理</span></td>
+      <td>每天 23:00</td>
+      <td>当天</td>
+      <td>核心观点 + 想法关联 + 思考延伸</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-teal">周报</span></td>
+      <td>每周日 22:00</td>
+      <td>本周一~周日</td>
+      <td>阅读概览 + 主题进展 + 思路演变 + 行动建议</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-amber">月报</span></td>
+      <td>每月最后一天 22:00</td>
+      <td>本月 1 日~月末</td>
+      <td>月度阅读趋势 + 知识沉淀 + 主题深度分析</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-purple">季报</span></td>
+      <td>每季度末 22:00</td>
+      <td>本季度</td>
+      <td>季度阅读复盘 + 知识体系构建进展 + 阅读策略调整</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-coral">年报</span></td>
+      <td>每年 12 月 31 日 22:00</td>
+      <td>全年</td>
+      <td>年度阅读总结 + 知识图谱 + 个人成长轨迹</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>报告内容架构</h3>
+
+<div class="card">
+<pre><code>## 报告结构（以周报为例）
+
+### 一、数据概览
+- 阅读天数：X / 7
+- 总时长：X 小时 X 分
+- 书籍：X 本（读完 X 本，在读 X 本）
+- 划线 X 条，想法 X 条
+
+### 二、核心主题（LLM 分析）
+- 主题 A：涉及的书籍 + 关键划线 + 想法摘要
+- 主题 B：...
+- 主题 C：...
+
+### 三、思路演变
+- 周一：初始想法...
+- 周三：想法发展/转变...
+- 周五：最终观点...
+- 变化轨迹分析
+
+### 四、知识连接
+- 跨书籍的知识关联（LLM 发现的隐性联系）
+
+### 五、行动建议
+- 下周推荐继续阅读的方向
+- 值得深入思考的问题
+- 推荐补充阅读的书
+
+### 六、金句精选
+- 本周最值得回味的 3 条划线</code></pre>
+</div>
+
+<div class="divider"></div>
+
+<h2 id="deploy">10. 部署方案</h2>
+
+<h3>方案 A：本地运行（推荐个人使用）</h3>
+
+<div class="card card-teal">
+<pre><code># 目录结构
+weread-review/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI 入口
+│   │   ├── config.py            # 配置管理
+│   │   ├── models/              # SQLAlchemy 模型
+│   │   ├── services/
+│   │   │   ├── weread_client.py # 微信读书 API 客户端
+│   │   │   ├── cookiecloud.py   # CookieCloud 集成
+│   │   │   ├── sync_service.py  # 数据同步服务
+│   │   │   ├── llm_service.py   # LLM 调用
+│   │   │   └── report_service.py # 报告生成
+│   │   ├── api/                 # API 路由
+│   │   └── scheduler.py         # 定时任务
+│   ├── alembic/                 # 数据库迁移
+│   ├── data/                    # SQLite 数据文件
+│   ├── requirements.txt
+│   └── .env                     # 环境变量
+├── frontend/
+│   ├── src/
+│   │   ├── pages/               # 页面组件
+│   │   ├── components/          # 通用组件
+│   │   ├── api/                 # API 调用
+│   │   └── types/               # TypeScript 类型
+│   ├── package.json
+│   └── vite.config.ts
+├── docker-compose.yml
+└── README.md</code></pre>
+</div>
+
+<h3>方案 B：Docker 一键部署</h3>
+
+<div class="card">
+<pre><code># docker-compose.yml
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/.env:/app/.env:ro
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+# 启动：docker-compose up -d
+# 访问：http://localhost:3000</code></pre>
+</div>
+
+<h3>环境变量配置</h3>
+
+<div class="card card-amber">
+<pre><code># .env 文件
+
+# CookieCloud 配置
+CC_URL=https://your-cookiecloud-server.com
+CC_ID=your-uuid
+CC_PASSWORD=your-password
+
+# 或直接提供 Cookie（备选）
+# WEREAD_COOKIE=wr_vid=xxx; wr_skey=xxx
+
+# LLM 配置
+LLM_PROVIDER=deepseek  # deepseek / openai / qwen / ollama
+LLM_API_KEY=your-api-key
+LLM_MODEL=deepseek-chat
+LLM_BASE_URL=https://api.deepseek.com/v1
+
+# 数据库
+DATABASE_URL=sqlite:///data/weread.db
+
+# 定时任务
+SYNC_INTERVAL_HOURS=2
+DAILY_DIGEST_TIME=23:00
+WEEKLY_REPORT_DAY=sun
+WEEKLY_REPORT_TIME=22:00</code></pre>
+</div>
+
+<div class="divider"></div>
+
+<h3>关键依赖包</h3>
+
+<div class="grid-2">
+  <div class="card">
+    <h4>后端 (Python)</h4>
+    <pre><code># requirements.txt
+fastapi==0.115.*
+uvicorn[standard]==0.34.*
+httpx==0.27.*
+sqlalchemy==2.0.*
+alembic==1.13.*
+apscheduler==3.10.*
+python-dotenv==1.0.*
+openai==1.40.*
+pydantic==2.7.*</code></pre>
+  </div>
+  <div class="card">
+    <h4>前端 (Node)</h4>
+    <pre><code>// package.json
+{
+  "dependencies": {
+    "react": "^18.3",
+    "react-dom": "^18.3",
+    "react-router-dom": "^6.26",
+    "echarts": "^5.5",
+    "echarts-for-react": "^3.0",
+    "axios": "^1.7",
+    "dayjs": "^1.11"
+  },
+  "devDependencies": {
+    "typescript": "^5.5",
+    "vite": "^5.4",
+    "@vitejs/plugin-react": "^4.3",
+    "tailwindcss": "^3.4"
+  }
+}</code></pre>
+  </div>
+</div>
+
+<div class="note">
+  <strong>风险提示：</strong>微信读书的 Web API 属于非官方接口，可能随时变更。建议：
+  <ol>
+    <li>不要高频请求（建议间隔 2 小时以上）</li>
+    <li>做好接口变更的容错处理</li>
+    <li>关注 <a href="https://github.com/ChenyqThu/mcp-server-weread">mcp-server-weread</a> 和 <a href="https://github.com/RHZHZ/wereadmaster">wereadmaster</a> 项目的更新</li>
+    <li>优先考虑迁移到官方 Skills API（当其功能足够时）</li>
+  </ol>
+</div>
+
+<div class="footer">
+  微信读书阅读复盘工具实施计划 | 生成于 2026-07-30
+</div>
+
+</div>
+</body>
+</html>

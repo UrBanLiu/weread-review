@@ -1,0 +1,20 @@
+# 敏感配置与本地数据（切勿提交）
+backend/.env
+backend/data/
+backend/*.db
+
+# CookieCloud 私有服务（第三方组件，自带独立 git 仓库，单独克隆，勿提交）
+cookiecloud-server/
+
+# Python / Node 缓存
+__pycache__/
+*.pyc
+node_modules/
+.env
+.venv/
+venv/
+
+# 编辑器 / 系统
+.DS_Store
+*.swp
+.idea/

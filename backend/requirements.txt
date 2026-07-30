@@ -1,0 +1,26 @@
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# HTTP client (async)
+httpx==0.28.1
+
+# Database ORM
+sqlalchemy==2.0.36
+alembic==1.14.0
+
+# Scheduler
+apscheduler==3.10.4
+
+# Config
+python-dotenv==1.0.1
+
+# LLM (used in later phases)
+openai==1.59.3
+
+# Crypto (CookieCloud decryption)
+pycryptodome==3.21.0
+
+# Validation
+pydantic==2.10.4
+pydantic-settings==2.7.1

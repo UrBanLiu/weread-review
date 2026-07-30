@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>微信读书 · 阅读复盘</title>
+<style>
+  :root {
+    --bg: #f7f7fb;
+    --card: #ffffff;
+    --text: #1f1f29;
+    --muted: #6b6b7b;
+    --border: #e7e7ef;
+    --accent: #534AB7;
+    --accent-light: #EEEDFE;
+    --teal: #0F6E56;
+    --amber: #b06a12;
+    --coral: #993C1D;
+    --l0: #eceef4;
+    --l1: #d8d2f6;
+    --l2: #b3a8ee;
+    --l3: #7d6fd9;
+    --l4: #534AB7;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(20,20,40,.06), 0 6px 18px rgba(20,20,40,.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(120deg, #534AB7, #6f64d6);
+    color: #fff; padding: 18px 28px; display: flex; align-items: center;
+    justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 19px; font-weight: 600; letter-spacing: .5px; }
+  header .sub { font-size: 12px; opacity: .8; margin-top: 2px; }
+  .sync-box { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .sync-status { opacity: .9; }
+  button {
+    font-family: inherit; cursor: pointer; border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 500; transition: .15s;
+  }
+  .btn-primary { background: #fff; color: var(--accent); }
+  .btn-primary:hover { background: #f0eeff; }
+  .btn-ghost { background: rgba(255,255,255,.15); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,.28); }
+  nav {
+    display: flex; gap: 4px; padding: 0 22px; background: var(--card);
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+  }
+  nav button {
+    background: none; color: var(--muted); padding: 14px 18px; border-radius: 0;
+    font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent;
+  }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 22px 60px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+  .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; text-align: center; box-shadow: var(--shadow);
+  }
+  .stat .num { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .stat .ic { width: 38px; height: 38px; border-radius: 50%; font-size: 19px; margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center; }
+  .stat { cursor: pointer; transition: .15s; }
+  .stat:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(20,20,40,.1); }
+  .stat .hint { font-size: 10.5px; color: var(--accent); margin-top: 4px; opacity: .7; }
+  .heatmap-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 10px; justify-content: flex-end; }
+  .legend .sq { width: 13px; height: 13px; border-radius: 3px; display: inline-block; }
+  .year-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .year-nav .yr { font-size: 17px; font-weight: 600; min-width: 64px; text-align: center; }
+  .day-detail { margin-top: 16px; }
+  .day-detail h3 { font-size: 14px; margin-bottom: 10px; }
+  .pill { display: inline-block; background: var(--accent-light); color: var(--accent);
+    border-radius: 20px; padding: 2px 10px; font-size: 12px; margin-right: 6px; }
+  .item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+    background: #fcfcff;
+  }
+  .item .meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .item .book { color: var(--accent); font-weight: 500; }
+  .quote { border-left: 3px solid var(--teal); background: #f1faf6; padding: 8px 12px;
+    border-radius: 0 8px 8px 0; color: #1f3b34; margin-bottom: 8px; font-size: 13.5px; }
+  .content { color: var(--text); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .toolbar input, .toolbar select {
+    font-family: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: #fff; color: var(--text);
+  }
+  .toolbar input[type=text] { min-width: 180px; }
+  .toolbar .grow { flex: 1; }
+  .btn-line { background: var(--accent); color: #fff; }
+  .btn-line:hover { background: #433a9e; }
+  .empty { color: var(--muted); text-align: center; padding: 30px; font-size: 13px; }
+  table.top { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.top th, table.top td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  table.top th { color: var(--muted); font-weight: 500; }
+  table.top td.num { color: var(--accent); font-weight: 600; text-align: right; }
+  .book-row { display: flex; align-items: center; gap: 12px; }
+  .book-row img { width: 38px; height: 52px; object-fit: cover; border-radius: 4px; background: #eee; }
+  /* ---- top books (划线最多的书) ---- */
+  .tb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
+  .tb-card { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    background: #fcfcff; display: flex; flex-direction: column; align-items: center; text-align: center; transition: .15s; }
+  .tb-card:hover { box-shadow: 0 4px 14px rgba(20,20,40,.1); transform: translateY(-2px); }
+  .tb-rank { position: absolute; top: 6px; left: 6px; width: 21px; height: 21px; line-height: 21px;
+    text-align: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; }
+  .tb-cover { width: 100%; height: 148px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; }
+  .tb-nocov { display: flex; align-items: center; justify-content: center; font-size: 36px; background: var(--l1); color: var(--accent); }
+  .tb-title { font-size: 12.5px; font-weight: 600; line-height: 1.4; max-height: 2.8em; overflow: hidden; }
+  .tb-author { font-size: 11px; color: var(--muted); margin: 3px 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+  .tb-badge { margin-top: auto; font-size: 11px; color: var(--accent); background: var(--accent-light); border-radius: 12px; padding: 2px 9px; font-weight: 600; }
+  /* ---- book head (selected book) ---- */
+  .book-head { display: flex; gap: 14px; align-items: center; padding: 12px 14px; background: var(--accent-light);
+    border-radius: 10px; margin-bottom: 14px; }
+  .bh-cover { width: 50px; height: 70px; object-fit: cover; border-radius: 6px; background: #fff; flex-shrink: 0; }
+  .bh-nocov { display: flex; align-items: center; justify-content: center; font-size: 26px; background: var(--l1); color: var(--accent); }
+  .bh-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .bh-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .tooltip {
+    position: fixed; pointer-events: none; background: #1f1f29; color: #fff; font-size: 12px;
+    padding: 7px 10px; border-radius: 6px; z-index: 50; opacity: 0; transition: opacity .1s;
+    white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  }
+  .month-label { font-size: 11px; fill: var(--muted); }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .yr-select {
+    font-family: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: #fff; color: var(--text); cursor: pointer;
+  }
+  .loading { color: var(--muted); padding: 20px; text-align: center; }
+  /* ---- shelf (书架) ---- */
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { background: #fff; color: var(--muted); border: none; padding: 7px 13px; font-size: 13px; border-right: 1px solid var(--border); }
+  .seg button:last-child { border-right: none; }
+  .seg button.active { background: var(--accent); color: #fff; }
+  .pref-tags { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 18px; align-items: baseline; }
+  .ptag { color: var(--accent); font-weight: 600; line-height: 1.4; }
+  .ptag i { color: var(--muted); font-style: normal; font-weight: 400; font-size: 11px; margin-left: 3px; }
+  .pref-bars { display: flex; flex-direction: column; gap: 8px; }
+  .pbar { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .pbar .plbl { width: 86px; color: var(--text); flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pbar .ptrack { flex: 1; height: 10px; background: var(--l0); border-radius: 6px; overflow: hidden; }
+  .pbar .pfill { display: block; height: 100%; background: linear-gradient(90deg, var(--l3), var(--accent)); }
+  .pbar .pval { width: 48px; text-align: right; color: var(--muted); flex-shrink: 0; }
+  .folder { margin-bottom: 22px; }
+  .folder-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
+  .folder-name { font-size: 16px; font-weight: 600; color: var(--accent); }
+  .folder-meta { font-size: 12px; color: var(--muted); }
+  .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .book-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fcfcff; display: flex; flex-direction: column; }
+  .bc-cover { width: 100%; height: 112px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; }
+  .bc-title { font-size: 13px; font-weight: 600; line-height: 1.35; max-height: 2.7em; overflow: hidden; }
+  .bc-author { font-size: 11.5px; color: var(--muted); margin: 3px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bc-badge { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 12px; align-self: flex-start; margin-bottom: 6px; }
+  .bc-unread { background: #eceef4; color: #6b6b7b; }
+  .bc-reading { background: #e3f5ef; color: var(--teal); }
+  .bc-finished { background: var(--accent-light); color: var(--accent); }
+  .bc-prog { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+  .bc-track { flex: 1; height: 6px; background: var(--l0); border-radius: 4px; overflow: hidden; }
+  .bc-fill { display: block; height: 100%; background: var(--accent); }
+  .bc-pct { font-size: 10.5px; color: var(--muted); }
+  .bc-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  /* ---- book library (划线/想法 书库网格) ---- */
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
+  .lib-card { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    background: #fcfcff; display: flex; flex-direction: column; align-items: center; text-align: center;
+    cursor: pointer; transition: .15s; }
+  .lib-card:hover { box-shadow: 0 4px 14px rgba(20,20,40,.1); transform: translateY(-2px); }
+  .lib-card.lib-active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
+  .lib-cover { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; }
+  .lib-nocov { display: flex; align-items: center; justify-content: center; font-size: 34px; background: var(--l1); color: var(--accent); }
+  .lib-title { font-size: 12.5px; font-weight: 600; line-height: 1.4; max-height: 2.8em; overflow: hidden; }
+  .lib-author { font-size: 11px; color: var(--muted); margin: 3px 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+  .lib-badge { margin-top: auto; font-size: 11px; color: var(--accent); background: var(--accent-light); border-radius: 12px; padding: 2px 9px; font-weight: 600; }
+  .lib-all { background: var(--accent-light); }
+  .lib-all .lib-cover { font-size: 30px; }
+  /* ---- AI analysis (markdown report) ---- */
+  .md { font-size: 14px; line-height: 1.85; color: var(--text); margin-top: 10px; }
+  .md h1 { font-size: 20px; margin: 18px 0 8px; }
+  .md h2 { font-size: 16px; margin: 16px 0 6px; color: var(--accent); border-left: 3px solid var(--accent); padding-left: 8px; }
+  .md h3 { font-size: 14.5px; margin: 12px 0 4px; }
+  .md p { margin: 8px 0; }
+  .md ul, .md ol { margin: 8px 0 8px 22px; }
+  .md li { margin: 5px 0; }
+  .md code { background: var(--l0); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .md strong { color: var(--accent); }
+  .ana-toolbar select { min-width: 150px; }
+  @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>微信读书 · 阅读复盘</h1>
+    <div class="sub">你的划线、想法与阅读轨迹，一图尽览</div>
+  </div>
+  <div class="sync-box">
+    <span class="sync-status" id="syncStatus">同步状态：加载中…</span>
+    <button class="btn-ghost" id="syncBtn">立即同步</button>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="overview" class="active">概览</button>
+  <button data-tab="shelf">书架</button>
+  <button data-tab="highlights">划线</button>
+  <button data-tab="thoughts">想法</button>
+  <button data-tab="analysis">AI 分析</button>
+</nav>
+
+<div class="wrap">
+  <!-- ============ 概览 ============ -->
+  <section class="panel active" id="panel-overview">
+    <div class="stats-grid" id="statCards"></div>
+    <div class="card" style="margin-top:18px;">
+      <div class="flex-between">
+        <h2 style="margin:0;">每月阅读活跃度（划线 + 想法条数）</h2>
+        <select id="trendYear" class="yr-select" title="选择年份"></select>
+      </div>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin:4px 0 8px;">微信读书网页端不提供按天阅读时长，这里用「当月划线+想法条数」衡量投入度；可切换年份查看</div>
+      <div id="trendChart" class="heatmap-scroll"></div>
+    </div>
+    <div class="card">
+      <div class="flex-between">
+        <h2 style="margin:0;">阅读日历（每日阅读活跃度）</h2>
+        <div class="year-nav" style="margin-bottom:0">
+          <button class="btn-ghost" id="prevYear" style="background:var(--accent-light);color:var(--accent)">‹</button>
+          <span class="yr" id="yearLabel"></span>
+          <button class="btn-ghost" id="nextYear" style="background:var(--accent-light);color:var(--accent)">›</button>
+        </div>
+      </div>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin:4px 0 8px;">颜色深浅代表当日划线+想法条数；点击某天查看当日阅读详情</div>
+      <div class="heatmap-scroll"><div id="heatmap"></div></div>
+      <div class="legend">
+        少
+        <span class="sq" style="background:var(--l0)"></span>
+        <span class="sq" style="background:var(--l1)"></span>
+        <span class="sq" style="background:var(--l2)"></span>
+        <span class="sq" style="background:var(--l3)"></span>
+        <span class="sq" style="background:var(--l4)"></span>
+        多
+      </div>
+      <div class="day-detail" id="dayDetail"></div>
+    </div>
+    <div class="card">
+      <div class="flex-between">
+        <h2 style="margin:0;">划线最多的书</h2>
+        <button class="btn-primary" id="topCovToggle" style="background:var(--accent-light);color:var(--accent)">隐藏封面</button>
+      </div>
+      <div class="tb-grid" id="topBooks" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- ============ 划线 ============ -->
+  <section class="panel" id="panel-highlights">
+    <div class="card">
+      <h2 style="margin-bottom:4px;">书库（点击书查看全部划线）</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;">搜索书名或作者，点击任意一本书即可查看它的全部划线（按阅读顺序排列，不用管日期）；选「全部书籍」可按关键词搜所有划线</div>
+      <div class="toolbar">
+        <input type="text" id="hlBookKw" placeholder="搜索书名 / 作者…" class="grow" />
+        <span id="hlBookCount" style="color:var(--muted);font-size:13px;"></span>
+      </div>
+      <div class="lib-grid" id="hlBookGrid"></div>
+      <div id="hlExpandWrap" style="text-align:center;margin-top:12px;"></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <span id="hlBookName" style="font-weight:600;color:var(--accent)"></span>
+        <input type="text" id="hlKw" placeholder="搜索划线内容…" />
+        <button class="btn-line" id="hlSearch">查看</button>
+        <span class="grow"></span>
+        <button class="btn-primary" id="hlClear" style="display:none;background:var(--accent-light);color:var(--accent)">返回书库</button>
+        <span id="hlCount" style="color:var(--muted);font-size:13px;"></span>
+      </div>
+      <div id="hlBookHead"></div>
+      <div id="hlList"></div>
+      <div style="text-align:center;margin-top:8px;">
+        <button class="btn-primary" id="hlMore" style="display:none;background:var(--accent-light);color:var(--accent)">加载更多</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 想法 ============ -->
+  <section class="panel" id="panel-thoughts">
+    <div class="card">
+      <h2 style="margin-bottom:4px;">书库（点击书查看全部想法）</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;">搜索书名或作者，点击任意一本书即可查看它的全部想法（按阅读顺序排列，不用管日期）；选「全部书籍」可按关键词搜所有想法</div>
+      <div class="toolbar">
+        <input type="text" id="thBookKw" placeholder="搜索书名 / 作者…" class="grow" />
+        <span id="thBookCount" style="color:var(--muted);font-size:13px;"></span>
+      </div>
+      <div class="lib-grid" id="thBookGrid"></div>
+      <div id="thExpandWrap" style="text-align:center;margin-top:12px;"></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <span id="thBookName" style="font-weight:600;color:var(--accent)"></span>
+        <input type="text" id="thKw" placeholder="搜索想法 / 原文…" />
+        <button class="btn-line" id="thSearch">查看</button>
+        <span class="grow"></span>
+        <button class="btn-primary" id="thClear" style="display:none;background:var(--accent-light);color:var(--accent)">返回书库</button>
+        <span id="thCount" style="color:var(--muted);font-size:13px;"></span>
+      </div>
+      <div id="thBookHead"></div>
+      <div id="thList"></div>
+      <div style="text-align:center;margin-top:8px;">
+        <button class="btn-primary" id="thMore" style="display:none;background:var(--accent-light);color:var(--accent)">加载更多</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AI 分析 ============ -->
+  <section class="panel" id="panel-analysis">
+    <div class="card">
+      <h2 style="margin-bottom:4px;">AI 阅读复盘</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:14px;">基于你这段时间在微信读书的划线 + 想法，由大模型提炼主题脉络与思考亮点。报告按周期生成并缓存，下次直接看，省 token。</div>
+      <div class="toolbar ana-toolbar">
+        <div class="seg" id="anaTypeSeg">
+          <button data-type="week">周</button>
+          <button data-type="month" class="active">月</button>
+          <button data-type="quarter">季</button>
+          <button data-type="year">年</button>
+        </div>
+        <select id="anaPeriod"></select>
+        <button class="btn-line" id="anaGen">生成报告</button>
+        <span class="grow"></span>
+        <span id="anaMeta" style="color:var(--muted);font-size:13px;"></span>
+      </div>
+      <div id="anaReport" class="md"><div class="empty">选择周期后，点「生成报告」让 AI 帮你写～</div></div>
+    </div>
+  </section>
+
+  <!-- ============ 书架 ============ -->
+  <section class="panel" id="panel-shelf">
+    <div class="card">
+      <h2>内容喜好（按累计阅读时长）</h2>
+      <div class="pref-tags" id="prefTags"></div>
+      <div class="pref-bars" id="prefBars"></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="shelfKw" placeholder="搜索书名 / 作者…" />
+        <div class="seg" id="statusSeg">
+          <button data-status="all">全部</button>
+          <button data-status="reading" class="active">在读</button>
+          <button data-status="finished">已读完</button>
+          <button data-status="unread">想读</button>
+        </div>
+        <div class="seg" id="sortSeg" title="排序方式（默认按分类分组；进度/时长改为整体排序）">
+          <button data-sort="default" class="active">默认</button>
+          <button data-sort="progress">进度</button>
+          <button data-sort="readtime">时长</button>
+        </div>
+        <span class="grow"></span>
+        <span id="shelfCount" style="color:var(--muted);font-size:13px;"></span>
+      </div>
+      <div id="shelfFolders"></div>
+    </div>
+  </section>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ---------- API base ----------
+const API = (location.protocol === 'file:')
+  ? 'http://127.0.0.1:8000'
+  : location.origin;
+const api = (p) => fetch(API + '/api' + p).then(r => {
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+});
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmtDur(sec) {
+  sec = sec || 0;
+  const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60);
+  if (h > 0) return h + 'h' + (m ? m + 'm' : '');
+  if (m > 0) return m + 'm';
+  return Math.round(sec) + 's';
+}
+function fmtDate(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function levelOf(sec) {
+  if (!sec) return 0;
+  const m = sec/60;
+  if (m < 30) return 1;
+  if (m < 60) return 2;
+  if (m < 120) return 3;
+  return 4;
+}
+// Heatmap level based on daily reading ACTIVITY (clips + notes count).
+function levelOfActivity(n) {
+  if (!n) return 0;
+  if (n <= 2) return 1;
+  if (n <= 5) return 2;
+  if (n <= 10) return 3;
+  return 4;
+}
+
+// ---------- tabs ----------
+function switchTab(tab) {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(x => x.classList.toggle('active', x.id === 'panel-' + tab));
+  if (tab === 'analysis' && !anaLoaded) { anaLoaded = true; loadAnaPeriods(); }
+}
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+
+// 概览卡片点击下钻：划线/想法 → 对应标签并展示全部；书籍/读完/时长 → 书架
+$('#statCards').addEventListener('click', e => {
+  const card = e.target.closest('.stat[data-jump]');
+  if (!card) return;
+  const jump = card.dataset.jump;
+  if (jump === 'highlights' || jump === 'thoughts') {
+    if (jump === 'highlights') { hlSelectedBook = ''; loadHlLibrary(''); loadHighlights(); }
+    else { thSelectedBook = ''; loadThLibrary(''); loadThoughts(); }
+    switchTab(jump);
+  } else if (jump.startsWith('shelf')) {
+    const status = jump.includes(':') ? jump.split(':')[1] : 'all';
+    shelfFilter.status = status; shelfFilter.kw = ''; $('#shelfKw').value = '';
+    $('#statusSeg').querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.status === status));
+    renderShelf();
+    switchTab('shelf');
+  }
+});
+
+// ---------- sync status + trigger ----------
+async function loadSyncStatus() {
+  try {
+    const s = await api('/sync/status');
+    const last = s.last_sync;
+    if (last) {
+      $('#syncStatus').textContent = '上次同步：' + fmtDate(last.finished_at*1000) +
+        ' · 书 ' + (last.books_synced||0) + ' · 划线 +' + (last.highlights_synced||0) +
+        ' · 想法 +' + (last.thoughts_synced||0);
+    } else {
+      $('#syncStatus').textContent = '尚未同步过';
+    }
+  } catch(e) { $('#syncStatus').textContent = '状态获取失败'; }
+}
+$('#syncBtn').onclick = async () => {
+  $('#syncBtn').disabled = true; $('#syncBtn').textContent = '同步中…';
+  try {
+    await api('/sync/trigger', { method: 'POST' });
+    $('#syncStatus').textContent = '同步任务已触发，稍后刷新查看';
+    setTimeout(loadSyncStatus, 60000);
+  } catch(e) { alert('触发失败：' + e.message); }
+  finally { $('#syncBtn').disabled = false; $('#syncBtn').textContent = '立即同步'; }
+};
+
+// ---------- global stats (for library "all" card) ----------
+let gStats = null;
+
+// ---------- book library (cover grid + title/author search) ----------
+let hlSelectedBook = '';
+let thSelectedBook = '';
+let hlExpanded = false;
+let thExpanded = false;
+
+function libCardHtml(b, kind) {
+  const count = (kind === 'hl' ? (b.highlights || 0) : (b.thoughts || 0));
+  const cover = b.cover
+    ? `<img class="lib-cover" src="${esc(b.cover)}" onerror="this.style.visibility='hidden'" alt="" />`
+    : `<div class="lib-cover lib-nocov">📖</div>`;
+  const author = b.author ? `<div class="lib-author">${esc(b.author)}</div>` : '';
+  return `<div class="lib-card" data-book="${esc(b.book_id)}">${cover}` +
+    `<div class="lib-title">${esc(b.title)}</div>` + author +
+    `<div class="lib-badge">${count} 条${kind === 'hl' ? '划线' : '想法'}</div></div>`;
+}
+
+function bindLib(gridSel, handler) {
+  $(gridSel).querySelectorAll('.lib-card').forEach(c => {
+    c.onclick = () => handler(c.dataset.book, c.querySelector('.lib-title').textContent);
+  });
+}
+
+async function loadHlLibrary(kw) {
+  const p = new URLSearchParams(); p.set('limit', 300);
+  if (kw) p.set('keyword', kw);
+  try {
+    const d = await api('/books?' + p.toString());
+    const items = (d.items || []).slice().sort((a, b) => (b.highlights || 0) - (a.highlights || 0));
+    const allCount = gStats ? gStats.highlights : '';
+    let html = `<div class="lib-card lib-all${hlSelectedBook === '' ? ' lib-active' : ''}" data-book="">` +
+      `<div class="lib-cover lib-nocov">📚</div><div class="lib-title">全部书籍</div>` +
+      `<div class="lib-badge">${allCount} 条划线</div></div>`;
+    // 默认只展示划线最多的 Top5；搜索时直接展示全部匹配；展开后展示全部
+    const showAll = !!kw || hlExpanded;
+    const shown = showAll ? items : items.slice(0, 5);
+    html += shown.map(b => libCardHtml(b, 'hl')).join('');
+    $('#hlBookGrid').innerHTML = html;
+    $('#hlBookCount').textContent = `共 ${d.total} 本`;
+    renderLibExpand('#hlExpandWrap', '#hlExpandBtn', hlExpanded, items.length, () => {
+      hlExpanded = !hlExpanded; loadHlLibrary($('#hlBookKw').value.trim());
+    }, kw);
+  } catch (e) { $('#hlBookGrid').innerHTML = '<div class="empty">书库加载失败</div>'; }
+  bindLib('#hlBookGrid', selectHlBook);
+}
+
+async function loadThLibrary(kw) {
+  const p = new URLSearchParams(); p.set('limit', 300);
+  if (kw) p.set('keyword', kw);
+  try {
+    const d = await api('/books?' + p.toString());
+    const items = (d.items || []).slice().sort((a, b) => (b.thoughts || 0) - (a.thoughts || 0));
+    const allCount = gStats ? gStats.thoughts : '';
+    let html = `<div class="lib-card lib-all${thSelectedBook === '' ? ' lib-active' : ''}" data-book="">` +
+      `<div class="lib-cover lib-nocov">📚</div><div class="lib-title">全部书籍</div>` +
+      `<div class="lib-badge">${allCount} 条想法</div></div>`;
+    // 默认只展示想法最多的 Top5；搜索时直接展示全部匹配；展开后展示全部
+    const showAll = !!kw || thExpanded;
+    const shown = showAll ? items : items.slice(0, 5);
+    html += shown.map(b => libCardHtml(b, 'th')).join('');
+    $('#thBookGrid').innerHTML = html;
+    $('#thBookCount').textContent = `共 ${d.total} 本`;
+    renderLibExpand('#thExpandWrap', '#thExpandBtn', thExpanded, items.length, () => {
+      thExpanded = !thExpanded; loadThLibrary($('#thBookKw').value.trim());
+    }, kw);
+  } catch (e) { $('#thBookGrid').innerHTML = '<div class="empty">书库加载失败</div>'; }
+  bindLib('#thBookGrid', selectThBook);
+}
+
+// 渲染书库「展开全部书籍 / 收起」按钮
+function renderLibExpand(wrapSel, btnSel, expanded, total, onToggle, kw) {
+  const wrap = $(wrapSel);
+  if (kw || total <= 5) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `<button class="btn-primary" id="${btnSel.slice(1)}" style="background:var(--accent-light);color:var(--accent)">` +
+    (expanded ? '收起' : `展开全部书籍（${total}）`) + `</button>`;
+  const btn = $(btnSel);
+  if (btn) btn.onclick = onToggle;
+}
+
+function selectHlBook(id, title) {
+  hlSelectedBook = id || '';
+  $('#hlBookGrid').querySelectorAll('.lib-card').forEach(c =>
+    c.classList.toggle('lib-active', (c.dataset.book || '') === hlSelectedBook));
+  $('#hlBookName').textContent = title ? `《${title}》` : '全部书籍';
+  $('#hlClear').style.display = hlSelectedBook ? 'inline-block' : 'none';
+  loadHighlights();
+}
+function selectThBook(id, title) {
+  thSelectedBook = id || '';
+  $('#thBookGrid').querySelectorAll('.lib-card').forEach(c =>
+    c.classList.toggle('lib-active', (c.dataset.book || '') === thSelectedBook));
+  $('#thBookName').textContent = title ? `《${title}》` : '全部书籍';
+  $('#thClear').style.display = thSelectedBook ? 'inline-block' : 'none';
+  loadThoughts();
+}
+
+// ---------- monthly trend (year-filterable) ----------
+let allMonthlyTrend = [];
+function populateTrendYears() {
+  const sel = $('#trendYear');
+  const years = [...new Set((allMonthlyTrend||[]).map(t => t.month.slice(0,4)))].sort();
+  if (!years.length) years.push(String(new Date().getFullYear()));
+  const cur = String(new Date().getFullYear());
+  sel.innerHTML = years.map(y => `<option value="${y}"${y===cur?' selected':''}>${y} 年</option>`).join('');
+  if (!years.includes(cur)) sel.value = years[years.length-1];
+}
+function renderTrend(year) {
+  const months = [];
+  for (let m = 1; m <= 12; m++) {
+    const key = `${year}-${String(m).padStart(2,'0')}`;
+    const found = (allMonthlyTrend||[]).find(t => t.month === key);
+    months.push({ month: key, activity: found ? (found.activity||0) : 0 });
+  }
+  const max = Math.max(1, ...months.map(t => t.activity));
+  const W = 720, H = 200, pad = 28, bw = (W-pad*2)/12;
+  let bars = '';
+  months.forEach((t,i) => {
+    const n = t.activity;
+    const h = (n/max)*(H-pad-20);
+    const x = pad + i*bw + 4, y = H-pad-h;
+    bars += `<rect x="${x}" y="${y}" width="${bw-8}" height="${h}" rx="3" fill="var(--accent)"></rect>`;
+    bars += `<text x="${x+(bw-8)/2}" y="${H-pad+14}" text-anchor="middle" class="month-label">${i+1}</text>`;
+    if (h > 12) bars += `<text x="${x+(bw-8)/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--muted)">${n}</text>`;
+  });
+  $('#trendChart').innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${W}px;height:auto">${bars}</svg>`;
+}
+$('#trendYear').addEventListener('change', e => renderTrend(Number(e.target.value)));
+
+// ---------- top books (cover grid) ----------
+let lastTopBooks = [];
+let topCovShow = true;
+function renderTopBooks() {
+  const show = topCovShow;
+  $('#topBooks').innerHTML = (lastTopBooks||[]).map((b, i) => {
+    const cover = (show && b.cover)
+      ? `<img class="tb-cover" src="${esc(b.cover)}" onerror="this.style.visibility='hidden'" alt="" />`
+      : `<div class="tb-cover tb-nocov">📖</div>`;
+    const author = b.author ? `<div class="tb-author">${esc(b.author)}</div>` : '';
+    return `<div class="tb-card">` +
+      `<div class="tb-rank">${i+1}</div>` + cover +
+      `<div class="tb-title">${esc(b.title)}</div>` + author +
+      `<div class="tb-badge">${b.highlights} 条划线</div>` +
+      `</div>`;
+  }).join('');
+}
+$('#topCovToggle').addEventListener('click', () => {
+  topCovShow = !topCovShow;
+  $('#topCovToggle').textContent = topCovShow ? '隐藏封面' : '显示封面';
+  renderTopBooks();
+});
+
+// ---------- book head (selected book) ----------
+function bookHeadHtml(b) {
+  const cov = b.cover
+    ? `<img class="bh-cover" src="${esc(b.cover)}" onerror="this.style.visibility='hidden'" alt="" />`
+    : `<div class="bh-cover bh-nocov">📖</div>`;
+  const meta = [];
+  if (b.author) meta.push(esc(b.author));
+  if (b.category) meta.push(esc(b.category));
+  return `<div class="book-head">${cov}<div class="bh-info"><div class="bh-title">${esc(b.title)}</div>` +
+    (meta.length ? `<div class="bh-meta">${meta.join(' · ')}</div>` : '') + `</div></div>`;
+}
+
+// ---------- overview ----------
+async function loadOverview() {
+  try {
+    const s = await api('/stats/overview');
+    gStats = s;
+    const cards = [
+      { icon: '📚', bg: 'var(--accent-light)', label: '书籍', val: s.books, jump: 'shelf', hint: '查看书架' },
+      { icon: '🏁', bg: '#e3f5ef', label: '读完', val: s.finished_books, jump: 'shelf:finished', hint: '查看已读完' },
+      { icon: '📝', bg: '#fff3e0', label: '划线', val: s.highlights, jump: 'highlights', hint: '查看全部划线' },
+      { icon: '💡', bg: '#fff8d6', label: '想法', val: s.thoughts, jump: 'thoughts', hint: '查看全部想法' },
+      { icon: '⏳', bg: '#fde8e0', label: '累计时长', val: fmtDur(s.total_reading_seconds), jump: 'shelf', hint: '查看书架' },
+    ];
+    $('#statCards').innerHTML = cards.map(c =>
+      `<div class="stat" data-jump="${c.jump}"><div class="ic" style="background:${c.bg}">${c.icon}</div>` +
+      `<div class="num">${esc(c.val)}</div><div class="lbl">${c.label}</div>` +
+      `<div class="hint">${c.hint}</div></div>`).join('');
+    // trend chart: keep all months, render by selected year
+    allMonthlyTrend = s.monthly_trend || [];
+    populateTrendYears();
+    renderTrend(Number($('#trendYear').value) || new Date().getFullYear());
+    // top books (cover grid)
+    lastTopBooks = (s.top_books_by_highlights||[]);
+    renderTopBooks();
+  } catch(e) { $('#statCards').innerHTML = '<div class="empty">概览加载失败：' + esc(e.message) + '</div>'; }
+}
+
+// ---------- calendar heatmap ----------
+let curYear = new Date().getFullYear();
+const tooltip = $('#tooltip');
+async function loadCalendar(year) {
+  $('#yearLabel').textContent = year;
+  let data = {};
+  try { const d = await api('/calendar/' + year); d.days.forEach(x => data[x.date] = x); }
+  catch(e) { $('#heatmap').innerHTML = '<div class="empty">日历加载失败</div>'; return; }
+
+  const jan1 = new Date(year, 0, 1);
+  const firstDow = (jan1.getDay() + 6) % 7; // Mon=0
+  const start = new Date(year, 0, 1); start.setDate(start.getDate() - firstDow);
+  const end = new Date(year, 11, 31);
+  const cells = [];
+  const cur = new Date(start);
+  let idx = 0;
+  while (cur <= end) {
+    const y = cur.getFullYear(), m = cur.getMonth()+1, d = cur.getDate();
+    const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    cells.push({ ds, inYear: y===year, row: (cur.getDay()+6)%7, col: Math.floor(idx/7), data: data[ds] });
+    cur.setDate(cur.getDate()+1); idx++;
+  }
+  const weeks = Math.floor(idx/7) + (idx%7 ? 1 : 0);
+  const cell = 13, gap = 3, size = cell+gap, left = 30, top = 18;
+  const W = left + weeks*size, H = top + 7*size;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:none">`;
+  // weekday labels (rows: 0=Mon,2=Wed,4=Fri)
+  ['一','三','五'].forEach((w,i) => {
+    const r = i*2;
+    svg += `<text x="0" y="${top + r*size + cell/2}" font-size="10" fill="var(--muted)">${w}</text>`;
+  });
+  // month labels
+  let lastMonth = -1;
+  cells.forEach(c => {
+    if (c.inYear) {
+      const mm = parseInt(c.ds.slice(5,7),10);
+      if (mm !== lastMonth) {
+        lastMonth = mm;
+        svg += `<text x="${left + c.col*size}" y="${top-5}" font-size="10" fill="var(--muted)">${mm}月</text>`;
+      }
+    }
+  });
+  cells.forEach(c => {
+    const lvl = c.data ? levelOfActivity(c.data.activity) : 0;
+    const fill = ['var(--l0)','var(--l1)','var(--l2)','var(--l3)','var(--l4)'][lvl];
+    const x = left + c.col*size, y = top + c.row*size;
+    const op = c.inYear ? 1 : 0.25;
+    svg += `<rect class="cell" data-ds="${c.ds}" data-in="${c.inYear}" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3" fill="${fill}" opacity="${op}"></rect>`;
+  });
+  svg += '</svg>';
+  $('#heatmap').innerHTML = svg;
+
+  document.querySelectorAll('#heatmap .cell').forEach(r => {
+    r.addEventListener('mousemove', (e) => {
+      const ds = r.dataset.ds, inY = r.dataset.in === 'true';
+      if (!inY) { tooltip.style.opacity = 0; return; }
+      const d = data[ds];
+      let txt = ds;
+      if (d) txt += ` · 活跃 ${d.activity} 条（划${d.highlights} 想${d.thoughts}） · ${d.books}本`;
+      else txt += ' · 无阅读记录';
+      tooltip.textContent = txt;
+      tooltip.style.opacity = 1;
+      tooltip.style.left = (e.clientX + 12) + 'px';
+      tooltip.style.top = (e.clientY + 12) + 'px';
+    });
+    r.addEventListener('mouseleave', () => tooltip.style.opacity = 0);
+    r.addEventListener('click', () => { if (r.dataset.in === 'true') loadDay(r.dataset.ds); });
+  });
+}
+async function loadDay(ds) {
+  const box = $('#dayDetail');
+  box.innerHTML = '<div class="loading">加载当日详情…</div>';
+  try {
+    const d = await api('/calendar/day/' + ds);
+    let html = `<h3>${ds} 当日阅读</h3>`;
+    html += `<div style="margin-bottom:12px"><span class="pill">阅读活跃 ${d.totals.activity} 条</span>` +
+      `<span class="pill">${d.totals.books} 本书</span><span class="pill">划线 ${d.totals.highlights}</span>` +
+      `<span class="pill">想法 ${d.totals.thoughts}</span></div>`;
+    if (d.books.length) {
+      html += '<div style="font-size:13px;color:var(--muted);margin:8px 0 4px">阅读的书籍</div>';
+      html += d.books.map(b => `<div class="item"><div class="meta"><span class="book">${esc(b.title)}</span>` +
+        `<span>活跃 ${b.activity} 条</span></div></div>`).join('');
+    }
+    if (d.highlights.length) {
+      html += '<div style="font-size:13px;color:var(--muted);margin:12px 0 4px">划线</div>';
+      html += d.highlights.map(h => `<div class="item"><div class="meta"><span class="book">${esc(h.book_title)}</span>` +
+        (h.chapter_title?`<span>${esc(h.chapter_title)}</span>`:'') + `<span>${fmtDate(h.create_time)}</span></div>` +
+        `<div class="content">${esc(h.mark_text)}</div></div>`).join('');
+    }
+    if (d.thoughts.length) {
+      html += '<div style="font-size:13px;color:var(--muted);margin:12px 0 4px">想法</div>';
+      html += d.thoughts.map(t => `<div class="item"><div class="meta"><span class="book">${esc(t.book_title)}</span>` +
+        `<span>${fmtDate(t.create_time)}</span></div>` +
+        (t.quote?`<div class="quote">${esc(t.quote)}</div>`:'') +
+        `<div class="content">${esc(t.content)}</div></div>`).join('');
+    }
+    if (!d.books.length && !d.highlights.length && !d.thoughts.length)
+      html += '<div class="empty">这一天没有阅读记录</div>';
+    box.innerHTML = html;
+  } catch(e) { box.innerHTML = '<div class="empty">当日详情加载失败</div>'; }
+}
+$('#prevYear').onclick = () => { curYear--; loadCalendar(curYear); };
+$('#nextYear').onclick = () => { curYear++; loadCalendar(curYear); };
+
+// ---------- highlights browser (book-centric) ----------
+let hlSkip = 0; const hlLimit = 50;
+// 选中某本书：经 /books/{id} 拉全部划线（按阅读顺序），不分页、不按日期
+async function loadHighlights() {
+  const bk = hlSelectedBook;
+  const kw = $('#hlKw').value.trim();
+  $('#hlBookHead').innerHTML = '';
+  $('#hlList').innerHTML = '<div class="loading">加载中…</div>';
+  try {
+    if (bk) {
+      const d = await api('/books/' + encodeURIComponent(bk));
+      let list = d.highlights || [];
+      if (kw) {
+        const kl = kw.toLowerCase();
+        list = list.filter(h =>
+          (h.mark_text||'').toLowerCase().includes(kl) ||
+          (h.chapter_title||'').toLowerCase().includes(kl));
+      }
+      $('#hlCount').textContent = `《${d.book.title}》共 ${d.highlights.length} 条划线` +
+        (kw ? ` · 匹配 ${list.length} 条` : '');
+      $('#hlBookHead').innerHTML = bookHeadHtml(d.book);
+      $('#hlList').innerHTML = renderHlBook(list);
+      $('#hlMore').style.display = 'none';
+    } else {
+      hlSkip = 0;
+      await loadHighlightsGlobal(kw);
+    }
+  } catch(e) { $('#hlList').innerHTML = '<div class="empty">加载失败：' + esc(e.message) + '</div>'; }
+}
+// 不限书：关键词 + 分页
+async function loadHighlightsGlobal(kw) {
+  const p = new URLSearchParams();
+  p.set('limit', hlLimit); p.set('skip', hlSkip);
+  if (kw) p.set('keyword', kw);
+  const d = await api('/highlights?' + p.toString());
+  $('#hlCount').textContent = '全部书籍共 ' + d.total + ' 条划线' + (kw ? '（已按关键词过滤）' : '');
+  const list = d.items.map(h => `<div class="item"><div class="meta"><span class="book">${esc(h.book_title)}</span>` +
+    (h.chapter_title?`<span>${esc(h.chapter_title)}</span>`:'') + `</div>` +
+    `<div class="content">${esc(h.mark_text)}</div></div>`).join('');
+  $('#hlList').innerHTML = (hlSkip === 0 ? '' : $('#hlList').innerHTML) +
+    (list || (hlSkip === 0 ? '<div class="empty">没有匹配的划线</div>' : ''));
+  hlSkip += d.items.length;
+  $('#hlMore').style.display = hlSkip < d.total ? 'inline-block' : 'none';
+}
+function renderHlBook(list) {
+  if (!list.length) return '<div class="empty">这本书没有匹配的划线</div>';
+  return list.map(h => {
+    const chap = h.chapter_title ? `<div class="meta"><span>${esc(h.chapter_title)}</span></div>` : '';
+    return `<div class="item">${chap}<div class="content">${esc(h.mark_text)}</div></div>`;
+  }).join('');
+}
+$('#hlSearch').onclick = () => loadHighlights();
+$('#hlKw').addEventListener('keydown', e => { if (e.key === 'Enter') loadHighlights(); });
+$('#hlBookKw').addEventListener('input', e => loadHlLibrary(e.target.value.trim()));
+$('#hlClear').onclick = () => selectHlBook('', '全部书籍');
+$('#hlMore').onclick = () => loadHighlightsGlobal($('#hlKw').value.trim());
+
+// ---------- thoughts browser (book-centric) ----------
+let thSkip = 0; const thLimit = 50;
+async function loadThoughts() {
+  const bk = thSelectedBook;
+  const kw = $('#thKw').value.trim();
+  $('#thBookHead').innerHTML = '';
+  $('#thList').innerHTML = '<div class="loading">加载中…</div>';
+  try {
+    if (bk) {
+      const d = await api('/books/' + encodeURIComponent(bk));
+      let list = d.thoughts || [];
+      if (kw) {
+        const kl = kw.toLowerCase();
+        list = list.filter(t =>
+          (t.content||'').toLowerCase().includes(kl) ||
+          (t.quote||'').toLowerCase().includes(kl) ||
+          (t.chapter_title||'').toLowerCase().includes(kl));
+      }
+      $('#thCount').textContent = `《${d.book.title}》共 ${d.thoughts.length} 条想法` +
+        (kw ? ` · 匹配 ${list.length} 条` : '');
+      $('#thBookHead').innerHTML = bookHeadHtml(d.book);
+      $('#thList').innerHTML = renderThBook(list);
+      $('#thMore').style.display = 'none';
+    } else {
+      thSkip = 0;
+      await loadThoughtsGlobal(kw);
+    }
+  } catch(e) { $('#thList').innerHTML = '<div class="empty">加载失败：' + esc(e.message) + '</div>'; }
+}
+async function loadThoughtsGlobal(kw) {
+  const p = new URLSearchParams();
+  p.set('limit', thLimit); p.set('skip', thSkip);
+  if (kw) p.set('keyword', kw);
+  const d = await api('/thoughts?' + p.toString());
+  $('#thCount').textContent = '全部书籍共 ' + d.total + ' 条想法' + (kw ? '（已按关键词过滤）' : '');
+  const list = d.items.map(t => `<div class="item"><div class="meta"><span class="book">${esc(t.book_title)}</span>` +
+    `</div>` +
+    (t.quote?`<div class="quote">${esc(t.quote)}</div>`:'') +
+    `<div class="content">${esc(t.content)}</div></div>`).join('');
+  $('#thList').innerHTML = (thSkip === 0 ? '' : $('#thList').innerHTML) +
+    (list || (thSkip === 0 ? '<div class="empty">没有匹配的想法</div>' : ''));
+  thSkip += d.items.length;
+  $('#thMore').style.display = thSkip < d.total ? 'inline-block' : 'none';
+}
+function renderThBook(list) {
+  if (!list.length) return '<div class="empty">这本书没有匹配的想法</div>';
+  return list.map(t => {
+    const chap = t.chapter_title ? `<div class="meta"><span>${esc(t.chapter_title)}</span></div>` : '';
+    return `<div class="item">${chap}` +
+      (t.quote?`<div class="quote">${esc(t.quote)}</div>`:'') +
+      `<div class="content">${esc(t.content)}</div></div>`;
+  }).join('');
+}
+$('#thSearch').onclick = () => loadThoughts();
+$('#thKw').addEventListener('keydown', e => { if (e.key === 'Enter') loadThoughts(); });
+$('#thBookKw').addEventListener('input', e => loadThLibrary(e.target.value.trim()));
+$('#thClear').onclick = () => selectThBook('', '全部书籍');
+$('#thMore').onclick = () => loadThoughtsGlobal($('#thKw').value.trim());
+
+// ---------- shelf (书架) ----------
+let shelfData = null;
+const shelfFilter = { status: 'reading', kw: '', sort: 'default' };
+const STATUS_LABEL = { unread: '想读', reading: '在读', finished: '读完' };
+
+async function loadShelf() {
+  try {
+    const d = await api('/shelf');
+    shelfData = d;
+    renderPref(d.summary);
+    renderShelf();
+  } catch(e) {
+    $('#shelfFolders').innerHTML = '<div class="empty">书架加载失败：' + esc(e.message) + '</div>';
+  }
+}
+
+function renderPref(summary) {
+  const bc = summary.preference.by_book_count;
+  const maxc = Math.max(1, ...bc.map(x => x.count));
+  $('#prefTags').innerHTML = bc.map(x => {
+    const w = x.count / maxc;
+    const fs = (13 + w * 9).toFixed(0);
+    const op = (0.45 + w * 0.55).toFixed(2);
+    return `<span class="ptag" style="font-size:${fs}px;opacity:${op}">${esc(x.category)}<i>${x.count}</i></span>`;
+  }).join('');
+  const bt = summary.preference.by_reading_time.slice(0, 10);
+  const maxs = Math.max(1, ...bt.map(x => x.seconds));
+  $('#prefBars').innerHTML = bt.map(x => {
+    const pct = (x.seconds / maxs * 100).toFixed(1);
+    const hrs = (x.seconds / 3600).toFixed(0);
+    return `<div class="pbar"><span class="plbl" title="${esc(x.category)}">${esc(x.category)}</span>` +
+      `<span class="ptrack"><span class="pfill" style="width:${pct}%"></span></span>` +
+      `<span class="pval">${hrs}h</span></div>`;
+  }).join('');
+}
+
+function bookCardHtml(b) {
+  const pct = Math.min(100, b.progress);
+  return `<div class="book-card">` +
+    `<img class="bc-cover" src="${esc(b.cover || '')}" onerror="this.style.visibility='hidden'" alt="" />` +
+    `<div class="bc-title">${esc(b.title)}</div>` +
+    `<div class="bc-author">${esc(b.author || '')}</div>` +
+    `<span class="bc-badge bc-${b.status}">${STATUS_LABEL[b.status]}</span>` +
+    `<div class="bc-prog"><span class="bc-track"><span class="bc-fill" style="width:${pct}%"></span></span>` +
+    `<span class="bc-pct">${pct}%</span></div>` +
+    `<div class="bc-time">${b.reading_time_seconds ? '读了 ' + fmtDur(b.reading_time_seconds) : '尚未开始'}</div>` +
+    `</div>`;
+}
+
+function renderShelf() {
+  if (!shelfData) return;
+  const { status, kw, sort } = shelfFilter;
+  const kwL = kw.trim().toLowerCase();
+  const books = shelfData.books.filter(b => {
+    if (status !== 'all' && b.status !== status) return false;
+    if (kwL && !(b.title.toLowerCase().includes(kwL) || (b.author || '').toLowerCase().includes(kwL))) return false;
+    return true;
+  });
+  $('#shelfCount').textContent = `共 ${books.length} 本`;
+
+  // 进度 / 时长：整体降序的扁平列表（跨分类排序）
+  if (sort === 'progress' || sort === 'readtime') {
+    const key = sort === 'progress' ? 'progress' : 'reading_time_seconds';
+    const sorted = books.slice().sort((a, b) => (b[key] || 0) - (a[key] || 0));
+    const title = sort === 'progress' ? '按阅读进度排序' : '按阅读时长排序（累计）';
+    let html = `<div class="folder"><div class="folder-h"><span class="folder-name">${title}</span>` +
+      `<span class="folder-meta">${sorted.length} 本</span></div><div class="book-grid">`;
+    html += sorted.map(bookCardHtml).join('');
+    html += `</div></div>`;
+    $('#shelfFolders').innerHTML = html || '<div class="empty">没有匹配的书籍</div>';
+    return;
+  }
+
+  // 默认：按顶层分类分文件夹
+  const groups = {};
+  for (const b of books) (groups[b.top_category] || (groups[b.top_category] = [])).push(b);
+  const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  let html = '';
+  for (const name of names) {
+    const list = groups[name];
+    const rt = list.reduce((s, b) => s + b.reading_time_seconds, 0);
+    html += `<div class="folder"><div class="folder-h"><span class="folder-name">${esc(name)}</span>` +
+      `<span class="folder-meta">${list.length} 本 · ${fmtDur(rt)}</span></div><div class="book-grid">`;
+    html += list.map(bookCardHtml).join('');
+    html += `</div></div>`;
+  }
+  $('#shelfFolders').innerHTML = html || '<div class="empty">没有匹配的书籍</div>';
+}
+
+$('#statusSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-status]');
+  if (!btn) return;
+  $('#statusSeg').querySelectorAll('button').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+  shelfFilter.status = btn.dataset.status;
+  renderShelf();
+});
+$('#sortSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-sort]');
+  if (!btn) return;
+  $('#sortSeg').querySelectorAll('button').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+  shelfFilter.sort = btn.dataset.sort;
+  renderShelf();
+});
+$('#shelfKw').addEventListener('input', e => {
+  shelfFilter.kw = e.target.value;
+  renderShelf();
+});
+
+// ---------- AI analysis (LLM reports) ----------
+let anaType = 'month';
+let anaKey = '';
+let anaLoaded = false;
+
+function escHtml(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function inlineMd(s) {
+  s = escHtml(s);
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  return s;
+}
+function renderMarkdown(md) {
+  if (!md) return '';
+  const lines = md.split('\n');
+  let html = '', listType = null, buf = [];
+  const flush = () => {
+    if (listType) { html += `<${listType}>` + buf.map(li => `<li>${li}</li>`).join('') + `</${listType}>`; listType = null; buf = []; }
+  };
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, '');
+    if (/^\s*$/.test(line)) { flush(); continue; }
+    let m;
+    if (m = line.match(/^(#{1,3})\s+(.*)$/)) { flush(); const lvl = m[1].length; html += `<h${lvl} class="md-h${lvl}">${inlineMd(m[2])}</h${lvl}>`; continue; }
+    if (m = line.match(/^\s*[-*]\s+(.*)$/)) { if (listType !== 'ul') { flush(); listType = 'ul'; } buf.push(inlineMd(m[1])); continue; }
+    if (m = line.match(/^\s*\d+\.\s+(.*)$/)) { if (listType !== 'ol') { flush(); listType = 'ol'; } buf.push(inlineMd(m[1])); continue; }
+    flush(); html += `<p>${inlineMd(line)}</p>`;
+  }
+  flush();
+  return html;
+}
+function renderReport(d) {
+  const s = d.stats || {};
+  $('#anaMeta').textContent = `模型 ${d.model || ''} · 想法 ${s.thoughts||0} · 划线 ${s.highlights||0} · 生成于 ${fmtDate((d.created_at||0)*1000)}`;
+  $('#anaReport').innerHTML = renderMarkdown(d.content || '');
+}
+async function loadAnaPeriods() {
+  try {
+    const d = await api('/analysis/periods?type=' + anaType);
+    const periods = d.periods || [];
+    $('#anaPeriod').innerHTML = periods.map(p => `<option value="${esc(p.key)}">${esc(p.label)}</option>`).join('');
+    if (periods.length) { anaKey = periods[0].key; $('#anaPeriod').value = anaKey; await tryLoadReport(); }
+    else { $('#anaReport').innerHTML = '<div class="empty">暂无阅读数据</div>'; $('#anaMeta').textContent = ''; }
+  } catch (e) { $('#anaReport').innerHTML = '<div class="empty">周期加载失败：' + esc(e.message) + '</div>'; }
+}
+async function tryLoadReport() {
+  try {
+    const d = await api('/analysis?type=' + anaType + '&key=' + encodeURIComponent(anaKey));
+    renderReport(d);
+  } catch (e) {
+    if (e.message.includes('404')) $('#anaReport').innerHTML = '<div class="empty">该周期报告尚未生成，点「生成报告」让 AI 帮你写～</div>';
+    else $('#anaReport').innerHTML = '<div class="empty">加载失败：' + esc(e.message) + '</div>';
+  }
+}
+$('#anaTypeSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-type]'); if (!btn) return;
+  $('#anaTypeSeg').querySelectorAll('button').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+  anaType = btn.dataset.type;
+  loadAnaPeriods();
+});
+$('#anaPeriod').addEventListener('change', e => { anaKey = e.target.value; tryLoadReport(); });
+$('#anaGen').onclick = async () => {
+  const btn = $('#anaGen'); btn.disabled = true; btn.textContent = '生成中…（AI 思考约 20–60 秒）';
+  $('#anaReport').innerHTML = '<div class="loading">AI 正在通读你的划线、想法并撰写报告…</div>';
+  try {
+    const d = await api('/analysis/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: anaType, key: anaKey }) });
+    renderReport(d);
+  } catch (e) { $('#anaReport').innerHTML = '<div class="empty">生成失败：' + esc(e.message) + '</div>'; }
+  finally { btn.disabled = false; btn.textContent = '生成报告'; }
+};
+
+// ---------- init ----------
+(async function init() {
+  await loadSyncStatus();
+  await loadOverview();
+  await loadCalendar(curYear);
+  await loadHlLibrary('');
+  await loadThLibrary('');
+  await loadShelf();
+  await loadHighlights();
+  await loadThoughts();
+})();
+</script>
+</body>
+</html>
