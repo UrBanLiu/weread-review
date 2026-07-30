@@ -7,16 +7,17 @@ even before a dedicated reading-time API is wired up (Phase 2+).
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import Book, Highlight, ReadingLog, SyncLog, Thought
+from app.models import Book, DailyReading, Highlight, ReadingLog, SyncLog, Thought
 from app.services.weread_client import create_client
 
 logger = logging.getLogger(__name__)
@@ -212,6 +213,14 @@ async def run_sync(trigger: str = "manual") -> dict:
 
         db.commit()
 
+        # Daily reading TIME (real duration) from the WeRead Skills API. This is
+        # account-level (not per book) and fills the calendar's reading_seconds,
+        # which the highlight/thought-derived activity alone could never show.
+        try:
+            await _sync_daily_reading(db, client)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("daily reading-time sync failed (non-fatal): %s", exc)
+
         log.status = "success" if not result.errors else "partial"
         log.books_synced = len(result.books)
         log.highlights_synced = new_highlights
@@ -242,6 +251,52 @@ async def run_sync(trigger: str = "manual") -> dict:
         return {"status": "failed", "error": str(exc)}
     finally:
         db.close()
+
+
+async def _sync_daily_reading(db: Session, client) -> None:
+    """Backfill / refresh account-level daily reading time from the gateway.
+
+    The WeRead Skills API only exposes fixed natural periods, so we fetch the
+    `monthly` view per month. Strategy:
+      * First run (table empty): backfill every month from BACKFILL_START_YEAR
+        to the current month — gives full history for the heatmap.
+      * Subsequent runs: only the current and previous month (cheap, keeps
+        "today" fresh). History is immutable once written.
+    """
+    BACKFILL_START_YEAR = 2022
+    now = datetime.now(CST)
+
+    row_count = db.scalar(select(func.count()).select_from(DailyReading)) or 0
+    if row_count == 0:
+        months: list[tuple[int, int]] = []
+        for y in range(BACKFILL_START_YEAR, now.year + 1):
+            for m in range(1, 13):
+                if (y, m) > (now.year, now.month):
+                    break
+                months.append((y, m))
+    else:
+        prev = (now.year - 1, 12) if now.month == 1 else (now.year, now.month - 1)
+        months = [(now.year, now.month), prev]
+
+    for y, m in months:
+        base_time = int(datetime(y, m, 1, 0, 0, 0, tzinfo=CST).timestamp())
+        try:
+            read_times = await client.get_readdata("monthly", base_time=base_time)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("readdata %04d-%02d failed: %s", y, m, exc)
+            continue
+        for epoch_s, secs in read_times.items():
+            date = ms_to_date(int(epoch_s) * 1000)
+            if not date:
+                continue
+            row = db.get(DailyReading, date)
+            if row is None:
+                row = DailyReading(date=date)
+                db.add(row)
+            row.reading_seconds = int(secs or 0)
+            row.updated_at = int(time.time())
+        db.commit()
+        await asyncio.sleep(0.3)
 
 
 def get_last_sync(db: Session) -> Optional[SyncLog]:

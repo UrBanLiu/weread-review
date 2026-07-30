@@ -118,12 +118,17 @@ class WeReadClient:
 
     @staticmethod
     def _check_errcode(data: Any, url: str) -> None:
-        if isinstance(data, dict) and data.get("errcode") not in (None, 0):
+        # WeRead returns the error code as `errcode` (gateway) or `errCode`
+        # (web app) — handle both so login timeouts aren't silently ignored.
+        if isinstance(data, dict):
             code = data.get("errcode")
-            msg = data.get("errmsg", "")
-            if code in (-2012, -2010):
-                raise RuntimeError(f"微信读书 Cookie 已过期（errcode={code}），请重新登录并同步")
-            raise RuntimeError(f"微信读书接口返回错误: {msg} (code={code}) @ {url}")
+            if code is None:
+                code = data.get("errCode")
+            if code not in (None, 0):
+                msg = data.get("errmsg") or data.get("errMsg") or ""
+                if code in (-2012, -2010):
+                    raise RuntimeError(f"微信读书 Cookie 已过期（errcode={code}），请重新登录并同步")
+                raise RuntimeError(f"微信读书接口返回错误: {msg} (code={code}) @ {url}")
 
     async def _gateway(self, api_name: str, **params: Any) -> Any:
         """Call the WeRead Skills API (V2 Agent API) gateway.
@@ -267,6 +272,20 @@ class WeReadClient:
                 )
             )
         return out
+
+    async def get_readdata(self, mode: str, base_time: Optional[int] = None) -> dict:
+        """Fetch reading-time statistics via the Skills gateway (/readdata/detail).
+
+        Returns the `readTimes` dict: { day_start_epoch(str, seconds, CST): seconds(int) }.
+        `mode` is one of overall | annually | monthly | weekly. When `base_time`
+        (a CST day/month-start epoch in seconds) is given, the gateway returns
+        that specific historical period (lets us backfill daily data for past months).
+        """
+        params: dict = {"mode": mode}
+        if base_time is not None:
+            params["baseTime"] = base_time
+        data = await self._gateway("/readdata/detail", **params)
+        return data.get("readTimes", {}) or {}
 
     async def get_reviewlist(self, book_id: str) -> list[RawThought]:
         data = await self._get(

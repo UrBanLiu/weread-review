@@ -77,7 +77,7 @@
   .stat { cursor: pointer; transition: .15s; }
   .stat:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(20,20,40,.1); }
   .stat .hint { font-size: 10.5px; color: var(--accent); margin-top: 4px; opacity: .7; }
-  .heatmap-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .heatmap-scroll { overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
   .legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 10px; justify-content: flex-end; }
   .legend .sq { width: 13px; height: 13px; border-radius: 3px; display: inline-block; }
   .year-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
@@ -199,7 +199,36 @@
   .md code { background: var(--l0); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
   .md strong { color: var(--accent); }
   .ana-toolbar select { min-width: 150px; }
-  @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .wrap { padding: 16px 14px 48px; }
+    header { padding: 14px 16px; }
+    header h1 { font-size: 17px; }
+    .card h2 { font-size: 14px; margin-bottom: 10px; }
+    .stat { padding: 12px 8px; }
+    .stat .num { font-size: 22px; }
+    .stat .ic { width: 32px; height: 32px; font-size: 16px; margin-bottom: 8px; }
+    nav { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    nav button { white-space: nowrap; flex: 0 0 auto; }
+    .toolbar input[type=text] { min-width: 120px; flex: 1 1 120px; }
+    .book-grid, .lib-grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+    .tb-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 12px 10px 40px; }
+    header { padding: 12px 14px; }
+    header .sub { font-size: 11px; }
+    .card { padding: 14px 12px; }
+    .card h2 { font-size: 13.5px; }
+    .sub { font-size: 11px; }
+    .stats-grid { gap: 10px; }
+    .stat { padding: 10px 6px; }
+    .stat .num { font-size: 20px; }
+    .stat .lbl { font-size: 11px; }
+    .stat .ic { width: 30px; height: 30px; font-size: 15px; }
+    /* 年历/趋势图太宽，窄屏提示横滑 */
+    .heatmap-scroll { position: relative; }
+  }
 </style>
 </head>
 <body>
@@ -595,7 +624,7 @@ function renderTrend(year) {
     if (h > 12) bars += `<text x="${x+(bw-8)/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--muted)">${n}</text>`;
   });
   $('#trendChart').innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${W}px;height:auto">${bars}</svg>`;
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="height:auto;display:block">${bars}</svg>`;
 }
 $('#trendYear').addEventListener('change', e => renderTrend(Number(e.target.value)));
 
@@ -703,7 +732,7 @@ async function loadCalendar(year) {
     }
   });
   cells.forEach(c => {
-    const lvl = c.data ? levelOfActivity(c.data.activity) : 0;
+    const lvl = c.data ? levelOf(c.data.reading_seconds) : 0;
     const fill = ['var(--l0)','var(--l1)','var(--l2)','var(--l3)','var(--l4)'][lvl];
     const x = left + c.col*size, y = top + c.row*size;
     const op = c.inYear ? 1 : 0.25;
@@ -718,7 +747,7 @@ async function loadCalendar(year) {
       if (!inY) { tooltip.style.opacity = 0; return; }
       const d = data[ds];
       let txt = ds;
-      if (d) txt += ` · 活跃 ${d.activity} 条（划${d.highlights} 想${d.thoughts}） · ${d.books}本`;
+      if (d) txt += ` · 阅读 ${fmtDur(d.reading_seconds)} · 活跃 ${d.activity} 条（划${d.highlights} 想${d.thoughts}） · ${d.books}本`;
       else txt += ' · 无阅读记录';
       tooltip.textContent = txt;
       tooltip.style.opacity = 1;
@@ -735,7 +764,8 @@ async function loadDay(ds) {
   try {
     const d = await api('/calendar/day/' + ds);
     let html = `<h3>${ds} 当日阅读</h3>`;
-    html += `<div style="margin-bottom:12px"><span class="pill">阅读活跃 ${d.totals.activity} 条</span>` +
+    html += `<div style="margin-bottom:12px"><span class="pill">阅读 ${fmtDur(d.totals.reading_seconds)}</span>` +
+      `<span class="pill">阅读活跃 ${d.totals.activity} 条</span>` +
       `<span class="pill">${d.totals.books} 本书</span><span class="pill">划线 ${d.totals.highlights}</span>` +
       `<span class="pill">想法 ${d.totals.thoughts}</span></div>`;
     if (d.books.length) {

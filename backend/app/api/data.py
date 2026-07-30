@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import (
     Book,
+    DailyReading,
     Highlight,
     ReadingLog,
     Thought,
@@ -112,6 +113,10 @@ async def calendar_year(year: int, db: Session = Depends(get_db)) -> dict:
     hl_rows = db.scalars(select(Highlight)).all()
     th_rows = db.scalars(select(Thought)).all()
 
+    # account-level daily reading TIME (real duration) from the Skills API
+    dr_rows = db.scalars(select(DailyReading)).all()
+    dr_map = {r.date: r.reading_seconds for r in dr_rows}
+
     days: dict[str, dict] = {}
     for d in logs:
         e = days.setdefault(d.read_date, {
@@ -138,6 +143,17 @@ async def calendar_year(year: int, db: Session = Depends(get_db)) -> dict:
                 "highlights": 0, "thoughts": 0,
             })
             e["thoughts"] += 1
+
+    # Inject real reading time. Days the user read but left no highlights/thoughts
+    # only exist in dr_map, so make sure they appear in the calendar too.
+    for date, secs in dr_map.items():
+        if start <= date <= end:
+            days.setdefault(date, {
+                "reading_seconds": 0, "activity": 0, "books": 0,
+                "highlights": 0, "thoughts": 0,
+            })
+    for date, e in days.items():
+        e["reading_seconds"] = dr_map.get(date, 0)
 
     items = [
         {
@@ -196,13 +212,16 @@ async def calendar_day(date: str, db: Session = Depends(get_db)) -> dict:
     th_titles = _title_map(db, th_ids)
     thoughts = [_thought_out(t, th_titles.get(t.book_id, "")) for t in day_th]
 
+    dr = db.get(DailyReading, date)
+    reading_seconds = dr.reading_seconds if dr else 0
+
     return {
         "date": date,
         "books": books,
         "highlights": highlights,
         "thoughts": thoughts,
         "totals": {
-            "reading_seconds": 0,
+            "reading_seconds": reading_seconds,
             "activity": sum(b["activity"] for b in books),
             "books": len(books),
             "highlights": len(highlights),
