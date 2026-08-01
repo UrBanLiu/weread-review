@@ -445,13 +445,21 @@ async def shelf(db: Session = Depends(get_db)) -> dict:
     """Full bookshelf grouped by top-level category, with reading status.
 
     Response: { books:[{book_id,title,author,cover,category,top_category,
-    finished,progress,reading_time_seconds,score,status}], summary:{
+    finished,progress,reading_time_seconds,score,status,last_read_date}], summary:{
       total, by_status:{unread,reading,finished},
       folders:[{name,count,reading_seconds,unread,reading,finished}],
       preference:{by_book_count:[{category,count}], by_reading_time:[{category,seconds}]}
     } }
     """
     books = db.scalars(select(Book).order_by(Book.title)).all()
+
+    # 每本书最近一次有阅读记录(划线/想法/阅读时长)的日期，用于"最近在读"排序
+    last_q = (
+        select(ReadingLog.book_id, func.max(ReadingLog.read_date))
+        .group_by(ReadingLog.book_id)
+    )
+    last_map: dict[str, str] = {bid: lr for bid, lr in db.execute(last_q).all()}
+
     items = []
     for b in books:
         prog = b.progress or 0
@@ -467,6 +475,7 @@ async def shelf(db: Session = Depends(get_db)) -> dict:
             "status": _derive_status(prog),
             "reading_time_seconds": b.reading_time_seconds or 0,
             "score": b.score,
+            "last_read_date": last_map.get(b.book_id, ""),
         })
 
     by_status = {"unread": 0, "reading": 0, "finished": 0}

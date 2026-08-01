@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <title>微信读书 · 阅读复盘</title>
 <style>
   :root {
@@ -174,6 +177,8 @@
   .bc-fill { display: block; height: 100%; background: var(--accent); }
   .bc-pct { font-size: 10.5px; color: var(--muted); }
   .bc-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .folder-more { margin-top: 12px; background: #fff; border: 1px solid var(--border); color: var(--accent); border-radius: 8px; padding: 6px 16px; font-size: 12.5px; cursor: pointer; transition: .15s; }
+  .folder-more:hover { background: var(--accent-light); }
   /* ---- book library (划线/想法 书库网格) ---- */
   .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
   .lib-card { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
@@ -465,10 +470,23 @@
 const API = (location.protocol === 'file:')
   ? 'http://127.0.0.1:8000'
   : location.origin;
-const api = (p) => fetch(API + '/api' + p).then(r => {
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
-});
+const api = async (p) => {
+  // 优先请求 /api 前缀路径；若该路由返回 404（老后端/路由漂移），回退到裸路径。
+  // 同时兼容网络抖动：裸路径也失败才抛出最终错误。
+  let lastErr;
+  for (const base of ['/api' + p, p]) {
+    try {
+      const r = await fetch(API + base);
+      if (r.ok) return await r.json();
+      if (r.status !== 404) throw new Error('HTTP ' + r.status);
+      lastErr = new Error('HTTP 404');
+    } catch (e) {
+      if (e.message.startsWith('HTTP')) throw e;
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('请求失败');
+};
 
 // ---------- helpers ----------
 const $ = (s) => document.querySelector(s);
@@ -972,6 +990,8 @@ $('#thMore').onclick = () => loadThoughtsGlobal($('#thKw').value.trim());
 // ---------- shelf (书架) ----------
 let shelfData = null;
 const shelfFilter = { status: 'reading', kw: '', sort: 'default' };
+const shelfExpanded = new Set();   // 已展开"查看全部"的分类名
+const SHELF_TOP = 5;               // 分类默认展示 top N（按最近阅读）
 const STATUS_LABEL = { unread: '想读', reading: '在读', finished: '读完' };
 
 async function loadShelf() {
@@ -1042,18 +1062,31 @@ function renderShelf() {
     return;
   }
 
-  // 默认：按顶层分类分文件夹
+  // 默认：按顶层分类分文件夹；每类按"最近阅读"倒序，默认仅展示 top N，超出可"查看全部"
   const groups = {};
   for (const b of books) (groups[b.top_category] || (groups[b.top_category] = [])).push(b);
   const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  const recencyCmp = (a, b) => {
+    const da = a.last_read_date || '', db = b.last_read_date || '';
+    if (da && db) return da === db ? 0 : (da > db ? -1 : 1);
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    return 0;
+  };
   let html = '';
   for (const name of names) {
-    const list = groups[name];
-    const rt = list.reduce((s, b) => s + b.reading_time_seconds, 0);
+    const sorted = groups[name].slice().sort(recencyCmp);
+    const expanded = shelfExpanded.has(name);
+    const visible = expanded ? sorted : sorted.slice(0, SHELF_TOP);
+    const rt = sorted.reduce((s, b) => s + (b.reading_time_seconds || 0), 0);
     html += `<div class="folder"><div class="folder-h"><span class="folder-name">${esc(name)}</span>` +
-      `<span class="folder-meta">${list.length} 本 · ${fmtDur(rt)}</span></div><div class="book-grid">`;
-    html += list.map(bookCardHtml).join('');
-    html += `</div></div>`;
+      `<span class="folder-meta">${sorted.length} 本 · ${fmtDur(rt)}</span></div>` +
+      `<div class="book-grid">${visible.map(bookCardHtml).join('')}</div>`;
+    if (sorted.length > SHELF_TOP) {
+      html += `<button class="folder-more" data-cat="${esc(name)}">` +
+        (expanded ? '收起' : `查看全部 ${sorted.length} 本`) + `</button>`;
+    }
+    html += `</div>`;
   }
   $('#shelfFolders').innerHTML = html || '<div class="empty">没有匹配的书籍</div>';
 }
@@ -1076,6 +1109,15 @@ $('#sortSeg').addEventListener('click', e => {
 });
 $('#shelfKw').addEventListener('input', e => {
   shelfFilter.kw = e.target.value;
+  renderShelf();
+});
+// 分类"查看全部 / 收起"切换（委托在容器上，重渲染后依然有效）
+$('#shelfFolders').addEventListener('click', e => {
+  const btn = e.target.closest('button.folder-more');
+  if (!btn) return;
+  const cat = btn.dataset.cat;
+  if (shelfExpanded.has(cat)) shelfExpanded.delete(cat);
+  else shelfExpanded.add(cat);
   renderShelf();
 });
 
