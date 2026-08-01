@@ -1202,28 +1202,64 @@ async function loadAnaPeriods() {
 async function tryLoadReport() {
   try {
     const d = await api('/analysis?type=' + anaType + '&key=' + encodeURIComponent(anaKey));
-    renderReport(d);
+    if (d.content) { renderReport(d); return; }
+    if (d.status === 'generating') { startPoll(); return; }
+    if (d.status === 'failed') { $('#anaReport').innerHTML = '<div class="empty">上次生成失败：' + esc(d.error || '') + '，请点「生成报告」重试。</div>'; return; }
+    $('#anaReport').innerHTML = '<div class="empty">该周期报告尚未生成，点「生成报告」让 AI 帮你写～</div>';
   } catch (e) {
     if (e.message.includes('404')) $('#anaReport').innerHTML = '<div class="empty">该周期报告尚未生成，点「生成报告」让 AI 帮你写～</div>';
     else $('#anaReport').innerHTML = '<div class="empty">加载失败：' + esc(e.message) + '</div>';
   }
 }
+let anaPollTimer = null;
+function startPoll() {
+  if (anaPollTimer) clearInterval(anaPollTimer);
+  const btn = $('#anaGen');
+  if (btn) { btn.disabled = true; btn.textContent = '生成中…（AI 思考约 1 分钟）'; }
+  let ticks = 0;
+  anaPollTimer = setInterval(async () => {
+    ticks++;
+    try {
+      const d = await api('/analysis?type=' + anaType + '&key=' + encodeURIComponent(anaKey));
+      if (d.content) {
+        clearInterval(anaPollTimer); anaPollTimer = null;
+        renderReport(d);
+        if (btn) { btn.disabled = false; btn.textContent = '生成报告'; }
+      } else if (d.status === 'failed') {
+        clearInterval(anaPollTimer); anaPollTimer = null;
+        $('#anaReport').innerHTML = '<div class="empty">生成失败：' + esc(d.error || '未知错误') + '，请点「生成报告」重试。</div>';
+        if (btn) { btn.disabled = false; btn.textContent = '生成报告'; }
+      } else if (ticks % 5 === 0) {
+        $('#anaReport').innerHTML = '<div class="loading">AI 还在思考中…（已约 ' + (ticks * 3) + ' 秒，整年数据较多请稍候，勿关页面）</div>';
+      }
+    } catch (e) {
+      clearInterval(anaPollTimer); anaPollTimer = null;
+      $('#anaReport').innerHTML = '<div class="empty">生成未完成，请点「生成报告」重试。</div>';
+      if (btn) { btn.disabled = false; btn.textContent = '生成报告'; }
+    }
+  }, 3000);
+}
 $('#anaTypeSeg').addEventListener('click', e => {
   const btn = e.target.closest('button[data-type]'); if (!btn) return;
+  if (anaPollTimer) { clearInterval(anaPollTimer); anaPollTimer = null; }
   $('#anaTypeSeg').querySelectorAll('button').forEach(x => x.classList.remove('active'));
   btn.classList.add('active');
   anaType = btn.dataset.type;
   loadAnaPeriods();
 });
-$('#anaPeriod').addEventListener('change', e => { anaKey = e.target.value; tryLoadReport(); });
+$('#anaPeriod').addEventListener('change', e => {
+  anaKey = e.target.value;
+  if (anaPollTimer) { clearInterval(anaPollTimer); anaPollTimer = null; }
+  tryLoadReport();
+});
 $('#anaGen').onclick = async () => {
-  const btn = $('#anaGen'); btn.disabled = true; btn.textContent = '生成中…（AI 思考约 20–60 秒）';
-  $('#anaReport').innerHTML = '<div class="loading">AI 正在通读你的划线、想法并撰写报告…</div>';
+  const btn = $('#anaGen'); btn.disabled = true; btn.textContent = '生成中…（AI 思考约 1 分钟）';
+  $('#anaReport').innerHTML = '<div class="loading">AI 正在通读你的划线、想法并撰写报告…（整年数据较多，约需 1 分钟，请勿关闭本页）</div>';
   try {
     const d = await api('/analysis/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: anaType, key: anaKey }) });
-    renderReport(d);
-  } catch (e) { $('#anaReport').innerHTML = '<div class="empty">生成失败：' + esc(e.message) + '</div>'; }
-  finally { btn.disabled = false; btn.textContent = '生成报告'; }
+    if (d.content) { renderReport(d); btn.disabled = false; btn.textContent = '生成报告'; return; }
+    startPoll(); // 202 generating → 轮询
+  } catch (e) { $('#anaReport').innerHTML = '<div class="empty">生成失败：' + esc(e.message) + '</div>'; btn.disabled = false; btn.textContent = '生成报告'; }
 };
 
 // ---------- insights (阅读洞察) ----------

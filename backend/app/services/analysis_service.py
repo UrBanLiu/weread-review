@@ -195,6 +195,7 @@ async def generate_report(period_type: str, key: str, db: Session) -> dict:
         ],
         temperature=0.7,
         max_tokens=5000,
+        timeout=300,
     )
 
     stats = {
