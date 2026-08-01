@@ -23,6 +23,10 @@ venv/
 backend/server.log
 cc-startup.log
 backend-startup.log
+backend-restart.log
+
+# 官方 skill 审计克隆（含测试脚本，非源码）
+.skill-audit/
 
 # 本地一次性备份（非源码）
 start-backend-only.bat/

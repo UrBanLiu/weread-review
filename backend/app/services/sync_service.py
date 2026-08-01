@@ -55,8 +55,12 @@ def _upsert_book(db: Session, info) -> None:
     book.score = info.score
     book.finished = info.finished
     # Reading status is derived from `progress` (0-100), not `finished`.
-    book.progress = info.progress
-    book.reading_time_seconds = info.reading_time
+    # Guard against the gateway fallback zeroing out richer web-sourced values:
+    # only overwrite when the new value is non-zero or nothing was stored yet.
+    if info.progress or not book.progress:
+        book.progress = info.progress
+    if info.reading_time or not book.reading_time_seconds:
+        book.reading_time_seconds = info.reading_time
 
 
 def _highlight_exists(db: Session, hl) -> bool:

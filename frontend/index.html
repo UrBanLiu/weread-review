@@ -199,6 +199,40 @@
   .md code { background: var(--l0); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
   .md strong { color: var(--accent); }
   .ana-toolbar select { min-width: 150px; }
+  /* ---- insights (阅读洞察) ---- */
+  .ins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 14px; }
+  .ins-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fcfcff; display: flex; flex-direction: column; }
+  .ins-cover { width: 100%; height: 128px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; }
+  .ins-nocov { display: flex; align-items: center; justify-content: center; font-size: 30px; background: var(--l1); color: var(--accent); }
+  .ins-title { font-size: 13px; font-weight: 600; line-height: 1.35; max-height: 2.7em; overflow: hidden; }
+  .ins-author { font-size: 11.5px; color: var(--muted); margin: 3px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ins-reason { font-size: 11.5px; color: var(--accent); margin-top: 4px; line-height: 1.5; }
+  .ins-link { font-size: 12px; color: var(--accent); text-decoration: none; margin-top: auto; padding-top: 6px; }
+  .ins-link:hover { text-decoration: underline; }
+  .rv { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fcfcff; }
+  .rv .meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .rv .who { color: var(--accent); font-weight: 500; }
+  .rv .stars { color: #e6a23c; letter-spacing: 1px; }
+  .rv .content { color: var(--text); font-size: 13.5px; line-height: 1.7; }
+  .best { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fcfcff; }
+  .best .cnt { font-size: 11.5px; color: var(--coral); font-weight: 600; margin-bottom: 4px; }
+  .best .meta { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .best .content { color: var(--text); font-size: 13.5px; line-height: 1.7; }
+  .rank-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+  .rank-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .rank-cover { width: 38px; height: 54px; object-fit: cover; border-radius: 4px; background: #eee; flex-shrink: 0; }
+  .rank-nocov { display: flex; align-items: center; justify-content: center; font-size: 20px; background: var(--l1); color: var(--accent); width: 38px; height: 54px; border-radius: 4px; flex-shrink: 0; }
+  .rank-info { flex: 1; min-width: 0; }
+  .rank-title { font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+  .rank-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .rank-time { font-size: 13px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .rank-tags { display: inline-block; font-size: 11px; color: var(--coral); background: #fdeae3; border-radius: 10px; padding: 1px 8px; margin-left: 6px; }
+  .author-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 14px 12px 0; }
+  .author-chip .an { font-size: 13px; font-weight: 500; }
+  .author-chip .am { font-size: 11.5px; color: var(--muted); }
+  .stat-line { display: flex; gap: 24px; flex-wrap: wrap; margin: 4px 0 16px; }
+  .stat-line .sl { font-size: 13px; color: var(--muted); }
+  .stat-line .sv { font-size: 20px; font-weight: 700; color: var(--accent); }
   @media (max-width: 720px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .wrap { padding: 16px 14px 48px; }
@@ -249,6 +283,7 @@
   <button data-tab="highlights">划线</button>
   <button data-tab="thoughts">想法</button>
   <button data-tab="analysis">AI 分析</button>
+  <button data-tab="insights">阅读洞察</button>
 </nav>
 
 <div class="wrap">
@@ -400,6 +435,27 @@
       <div id="shelfFolders"></div>
     </div>
   </section>
+  <!-- ============ 阅读洞察 ============ -->
+  <section class="panel" id="panel-insights">
+    <div class="card">
+      <h2 style="margin-bottom:4px;">阅读洞察</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;">以下数据来自微信读书 Skills 网关（apikey），实时拉取、不存本地；需后端已配置 WEREAD_API_KEY。热门划线 / 公开点评 / 相似推荐需先选择一本书。</div>
+      <div class="toolbar">
+        <div class="seg" id="insTabSeg">
+          <button data-ins="recommend" class="active">为你推荐</button>
+          <button data-ins="best">热门划线</button>
+          <button data-ins="reviews">公开点评</button>
+          <button data-ins="similar">相似推荐</button>
+          <button data-ins="rank">阅读排行与偏好</button>
+        </div>
+        <select id="insBook" title="选择书籍（热门划线/点评/相似推荐需要）"></select>
+        <span class="grow"></span>
+        <span id="insStatus" style="color:var(--muted);font-size:13px;"></span>
+      </div>
+      <div id="insBody"></div>
+    </div>
+  </section>
+
 </div>
 
 <div class="tooltip" id="tooltip"></div>
@@ -451,6 +507,10 @@ function switchTab(tab) {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
   document.querySelectorAll('.panel').forEach(x => x.classList.toggle('active', x.id === 'panel-' + tab));
   if (tab === 'analysis' && !anaLoaded) { anaLoaded = true; loadAnaPeriods(); }
+  if (tab === 'insights') {
+    if (!insLoaded) { insLoaded = true; loadInsightsShelf().then(loadInsights); }
+    else loadInsights();
+  }
 }
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
 
@@ -1090,6 +1150,240 @@ $('#anaGen').onclick = async () => {
   } catch (e) { $('#anaReport').innerHTML = '<div class="empty">生成失败：' + esc(e.message) + '</div>'; }
   finally { btn.disabled = false; btn.textContent = '生成报告'; }
 };
+
+// ---------- insights (阅读洞察) ----------
+let insLoaded = false;
+let insCurrent = 'recommend';
+let insShelfBooks = [];
+let insReviewSync = 0, insReviewMaxIdx = 0;
+let insSimilarSession = '', insSimilarMaxIdx = 0;
+
+const INS_TAB_LABEL = { best: '热门划线', reviews: '公开点评', similar: '相似推荐' };
+
+async function loadInsightsShelf() {
+  try {
+    const d = await api('/shelf');
+    insShelfBooks = d.books || [];
+    const sel = $('#insBook');
+    sel.innerHTML = '<option value="">— 选择书籍 —</option>' +
+      insShelfBooks.map(b => `<option value="${esc(b.book_id)}">${esc(b.title)}</option>`).join('');
+  } catch (e) { /* 书库非必需，缺了只影响需要选书的功能 */ }
+}
+
+function bindInsControls() {
+  $('#insTabSeg').querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      insCurrent = b.dataset.ins;
+      $('#insTabSeg').querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      $('#insStatus').textContent = '';
+      loadInsights();
+    };
+  });
+  $('#insBook').onchange = () => loadInsights();
+}
+
+function starsOf(star) {
+  const n = Math.round((star || 0) / 20);
+  return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+}
+
+function loadInsights() {
+  const tab = insCurrent;
+  const bookId = $('#insBook').value;
+  if (tab === 'recommend') return loadInsRecommend();
+  if (tab === 'rank') return loadInsRank('overall');
+  if (!bookId) {
+    $('#insBody').innerHTML = '<div class="empty">请先在右上角选择一本书，再查看' + (INS_TAB_LABEL[tab] || '') + '</div>';
+    return;
+  }
+  if (tab === 'best') return loadInsBest(bookId);
+  if (tab === 'reviews') return loadInsReviews(bookId);
+  if (tab === 'similar') return loadInsSimilar(bookId);
+}
+
+function insBookCard(b) {
+  const cover = b.cover
+    ? `<img class="ins-cover" src="${esc(b.cover)}" onerror="this.style.visibility='hidden'" alt=""/>`
+    : `<div class="ins-cover ins-nocov">📖</div>`;
+  const author = b.author ? `<div class="ins-author">${esc(b.author)}</div>` : '';
+  const rating = b.rating ? `<span class="pill" style="margin-left:6px">${b.rating} 分</span>` : '';
+  const reason = b.reason ? `<div class="ins-reason">💡 ${esc(b.reason)}</div>` : '';
+  const link = b.deep_link ? `<a class="ins-link" href="${esc(b.deep_link)}" target="_blank" rel="noopener">打开阅读 →</a>` : '';
+  return `<div class="ins-card">${cover}<div class="ins-title">${esc(b.title)}</div>${author}${rating}${reason}${link}</div>`;
+}
+
+async function loadInsRecommend() {
+  $('#insBody').innerHTML = '<div class="loading">加载为你推荐…</div>';
+  try {
+    const d = await api('/insights/recommend?count=18');
+    const books = d.books || [];
+    if (!books.length) { $('#insBody').innerHTML = '<div class="empty">暂时没有推荐，换个时间再来看看～</div>'; return; }
+    $('#insBody').innerHTML = '<div class="ins-grid">' + books.map(insBookCard).join('') + '</div>';
+  } catch (e) { $('#insBody').innerHTML = '<div class="empty">推荐获取失败：' + esc(e.message) + '</div>'; }
+}
+
+async function loadInsBest(bookId) {
+  $('#insBody').innerHTML = '<div class="loading">加载热门划线…</div>';
+  try {
+    const d = await api('/insights/bestbookmarks?book_id=' + encodeURIComponent(bookId));
+    const items = d.items || [];
+    if (!items.length) { $('#insBody').innerHTML = '<div class="empty">这本书暂时还没有热门划线哦～</div>'; return; }
+    $('#insBody').innerHTML = items.map(h => {
+      const chap = h.chapter_title ? `<div class="meta">📍 ${esc(h.chapter_title)}</div>` : '';
+      const n = h.total_count ? `${h.total_count} 人划线` : '';
+      return `<div class="best"><div class="cnt">🔥 ${n}</div>${chap}<div class="content">${esc(h.mark_text)}</div></div>`;
+    }).join('');
+  } catch (e) { $('#insBody').innerHTML = '<div class="empty">热门划线获取失败：' + esc(e.message) + '</div>'; }
+}
+
+async function loadInsReviews(bookId) {
+  insReviewSync = 0; insReviewMaxIdx = 0;
+  $('#insBody').innerHTML = '<div class="loading">加载公开点评…</div>';
+  await fetchReviews(bookId);
+}
+async function fetchReviews(bookId) {
+  try {
+    const d = await api('/insights/book-reviews?book_id=' + encodeURIComponent(bookId) +
+      '&count=20&max_idx=' + insReviewMaxIdx + '&synckey=' + insReviewSync);
+    const list = d.reviews || [];
+    if (insReviewSync === 0 && !list.length) { $('#insBody').innerHTML = '<div class="empty">这本书暂时还没有公开点评哦～</div>'; return; }
+    if (insReviewSync === 0) {
+      $('#insBody').innerHTML = '<div id="insReviewList"></div>';
+      $('#insStatus').textContent = '共 ' + (d.total || 0) + ' 条点评';
+    }
+    $('#insReviewList').insertAdjacentHTML('beforeend', list.map(revCard).join(''));
+    if (list.length) insReviewMaxIdx = list[list.length - 1].idx;
+    insReviewSync = d.synckey;
+    const more = $('#insReviewMore');
+    if (more) more.remove();
+    if (d.has_more) {
+      const btn = document.createElement('div');
+      btn.id = 'insReviewMore';
+      btn.style.cssText = 'text-align:center;margin-top:8px';
+      btn.innerHTML = '<button class="btn-primary" style="background:var(--accent-light);color:var(--accent)">加载更多点评</button>';
+      btn.querySelector('button').onclick = () => fetchReviews(bookId);
+      $('#insReviewList').after(btn);
+    }
+  } catch (e) {
+    if (insReviewSync === 0) $('#insBody').innerHTML = '<div class="empty">公开点评获取失败：' + esc(e.message) + '</div>';
+  }
+}
+function revCard(r) {
+  const who = r.author_name ? `<span class="who">${esc(r.author_name)}</span>` : '';
+  const stars = r.star ? `<span class="stars">${starsOf(r.star)}</span>` : '';
+  const finish = r.is_finish ? '<span>已读完</span>' : '';
+  const ch = r.chapter_name ? `<span>${esc(r.chapter_name)}</span>` : '';
+  const date = r.create_time ? `<span>${fmtDate(r.create_time)}</span>` : '';
+  const meta = [who, stars, finish, ch, date].filter(Boolean).join('');
+  const link = r.book_id ? '' : '';
+  return `<div class="rv"><div class="meta">${meta}</div><div class="content">${esc(r.content)}</div></div>`;
+}
+
+async function loadInsSimilar(bookId) {
+  insSimilarSession = ''; insSimilarMaxIdx = 0;
+  $('#insBody').innerHTML = '<div class="loading">加载相似推荐…</div>';
+  await fetchSimilar(bookId);
+}
+async function fetchSimilar(bookId) {
+  try {
+    const p = new URLSearchParams({ book_id: bookId, count: 12, max_idx: insSimilarMaxIdx });
+    if (insSimilarSession) p.set('session_id', insSimilarSession);
+    const d = await api('/insights/similar?' + p.toString());
+    const books = d.books || [];
+    if (insSimilarMaxIdx === 0 && !books.length) { $('#insBody').innerHTML = '<div class="empty">没有找到相似书～</div>'; return; }
+    if (insSimilarMaxIdx === 0) $('#insBody').innerHTML = '<div class="ins-grid" id="insSimGrid"></div>';
+    $('#insSimGrid').insertAdjacentHTML('beforeend', books.map(insBookCard).join(''));
+    if (books.length) {
+      insSimilarMaxIdx = books[books.length - 1].idx || (insSimilarMaxIdx + books.length);
+      insSimilarSession = d.session_id || insSimilarSession;
+    }
+    const more = $('#insSimMore'); if (more) more.remove();
+    const btn = document.createElement('div');
+    btn.id = 'insSimMore';
+    btn.style.cssText = 'text-align:center;margin-top:8px';
+    btn.innerHTML = '<button class="btn-primary" style="background:var(--accent-light);color:var(--accent)">换一批</button>';
+    btn.querySelector('button').onclick = () => fetchSimilar(bookId);
+    $('#insSimGrid').after(btn);
+  } catch (e) {
+    if (insSimilarMaxIdx === 0) $('#insBody').innerHTML = '<div class="empty">相似推荐获取失败：' + esc(e.message) + '</div>';
+  }
+}
+
+async function loadInsRank(mode) {
+  $('#insBody').innerHTML =
+    `<div class="toolbar" style="margin-bottom:14px"><div class="seg" id="rankModeSeg">` +
+    `<button data-mode="overall" class="${mode==='overall'?'active':''}">总计</button>` +
+    `<button data-mode="annually" class="${mode==='annually'?'active':''}">今年</button>` +
+    `<button data-mode="monthly" class="${mode==='monthly'?'active':''}">本月</button>` +
+    `<button data-mode="weekly" class="${mode==='weekly'?'active':''}">本周</button></div></div>` +
+    `<div id="rankBody"><div class="loading">加载阅读排行…</div></div>`;
+  const seg = $('#rankModeSeg');
+  seg.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      seg.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      loadInsRank(b.dataset.mode);
+    };
+  });
+  await fetchRank(mode);
+}
+async function fetchRank(mode) {
+  try {
+    const d = await api('/insights/reading-rank?mode=' + mode);
+    let html = '';
+    if (d.prefer_category_word || d.prefer_time_word) {
+      const tags = [d.prefer_category_word, d.prefer_time_word].filter(Boolean)
+        .map(t => `<span class="pill">${esc(t)}</span>`).join(' ');
+      html += `<div style="margin-bottom:14px">${tags}</div>`;
+    }
+    html += `<div class="stat-line">` +
+      `<div><div class="sv">${fmtDur(d.total_read_time)}</div><div class="sl">总阅读时长</div></div>` +
+      `<div><div class="sv">${d.read_days}</div><div class="sl">有效阅读天数</div></div>` +
+      `<div><div class="sv">${fmtDur(d.day_average_read_time)}</div><div class="sl">日均阅读</div></div></div>`;
+    if (d.read_stat && d.read_stat.length) {
+      html += '<div class="stat-line">' + d.read_stat.map(s =>
+        `<div><div class="sv" style="font-size:16px">${esc(s.counts)}</div><div class="sl">${esc(s.stat)}</div></div>`).join('') + '</div>';
+    }
+    // 读得最多的书
+    if (d.read_longest && d.read_longest.length) {
+      html += '<div style="font-size:14px;font-weight:600;margin:6px 0 12px">📚 读得最多的书</div>';
+      html += d.read_longest.map((r, i) => {
+        const cov = r.cover
+          ? `<img class="rank-cover" src="${esc(r.cover)}" onerror="this.style.visibility='hidden'" alt=""/>`
+          : `<div class="rank-nocov">${i+1}</div>`;
+        const tags = (r.tags || []).map(t => `<span class="rank-tags">${esc(t)}</span>`).join('');
+        const link = r.deep_link ? ` <a class="ins-link" href="${esc(r.deep_link)}" target="_blank" rel="noopener">打开→</a>` : '';
+        return `<div class="rank-row">${cov}<div class="rank-info">` +
+          `<div class="rank-title">${i+1}. ${esc(r.title)}${tags}</div>` +
+          `<div class="rank-meta">${esc(r.author || '')}${link}</div></div>` +
+          `<div class="rank-time">${fmtDur(r.read_time)}</div></div>`;
+      }).join('');
+    }
+    // 偏好分类
+    if (d.prefer_category && d.prefer_category.length) {
+      html += '<div style="font-size:14px;font-weight:600;margin:18px 0 12px">🏷️ 偏好分类（按阅读时长）</div>';
+      const maxs = Math.max(1, ...d.prefer_category.map(x => x.reading_time));
+      html += '<div class="pref-bars">' + d.prefer_category.map(c => {
+        const pct = (c.reading_time / maxs * 100).toFixed(1);
+        const hrs = (c.reading_time / 3600).toFixed(0);
+        return `<div class="pbar"><span class="plbl" title="${esc(c.category)}">${esc(c.category)}</span>` +
+          `<span class="ptrack"><span class="pfill" style="width:${pct}%"></span></span>` +
+          `<span class="pval">${hrs}h</span></div>`;
+      }).join('') + '</div>';
+    }
+    // 偏好作者
+    if (d.prefer_author && d.prefer_author.length) {
+      html += '<div style="font-size:14px;font-weight:600;margin:18px 0 12px">✍️ 偏好作者</div>';
+      html += '<div>' + d.prefer_author.map(a =>
+        `<span class="author-chip"><span class="an">${esc(a.name)}</span>` +
+        `<span class="am">${a.count} 本 · ${esc(a.read_time)}</span></span>`).join('') + '</div>';
+    }
+    $('#rankBody').innerHTML = html || '<div class="empty">暂无阅读统计</div>';
+  } catch (e) { $('#rankBody').innerHTML = '<div class="empty">阅读统计获取失败：' + esc(e.message) + '</div>'; }
+}
+
+bindInsControls();
 
 // ---------- init ----------
 (async function init() {

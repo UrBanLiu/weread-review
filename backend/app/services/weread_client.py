@@ -92,9 +92,16 @@ class SyncResult:
 
 
 class WeReadClient:
-    def __init__(self, cookie_header: str) -> None:
-        self.cookie_header = cookie_header
-        self._headers = {**HEADERS, "Cookie": cookie_header}
+    def __init__(self, cookie_header: str = "", api_key: str = "") -> None:
+        self.cookie_header = cookie_header or ""
+        self.api_key = api_key or settings.weread_api_key or ""
+        self._headers = dict(HEADERS)
+        if self.cookie_header:
+            self._headers["Cookie"] = self.cookie_header
+
+    @property
+    def has_gateway(self) -> bool:
+        return bool(self.api_key)
 
     async def _get(self, path: str, params: Optional[dict] = None) -> Any:
         url = f"{BASE_URL}{path}"
@@ -162,12 +169,23 @@ class WeReadClient:
     # ---- high level fetch helpers ------------------------------------------
 
     async def get_bookshelf(self) -> tuple[list[BookInfo], dict[str, dict]]:
-        """Fetch the full bookshelf (all books the user added).
+        """Fetch the full bookshelf.
 
-        Returns (books, progress_map) where progress_map maps bookId to
-        {progress, reading_time, update_time} parsed from the shelf's
-        `bookProgress` array (real accumulated reading seconds + last update).
+        Primary: web cookie API (richest — includes per-book `bookProgress`
+        with real accumulated reading seconds + progress). Fallback: the
+        Skills API gateway (`/shelf/sync`) when no cookie / cookie expired.
+        This is what makes the whole sync resilient to the -2012 "cookie
+        expired" error instead of aborting the run.
         """
+        try:
+            return await self._get_bookshelf_web()
+        except Exception as exc:  # noqa: BLE001
+            if not self.has_gateway:
+                raise
+            logger.warning("web shelf failed, falling back to gateway: %s", exc)
+            return await self._get_bookshelf_gateway()
+
+    async def _get_bookshelf_web(self) -> tuple[list[BookInfo], dict[str, dict]]:
         data = await self._get("/web/shelf/sync")
         # Build the progress map first so each book can pick up its own progress.
         progress_map: dict[str, dict] = {}
@@ -202,14 +220,71 @@ class WeReadClient:
             )
         return books, progress_map
 
+    async def _get_bookshelf_gateway(self) -> tuple[list[BookInfo], dict[str, dict]]:
+        data = await self._gateway("/shelf/sync")
+        books: list[BookInfo] = []
+        for raw in data.get("books", []):
+            bid = str(raw.get("bookId", ""))
+            finished = bool(raw.get("finishReading", 0))
+            books.append(
+                BookInfo(
+                    book_id=bid,
+                    title=raw.get("title", ""),
+                    author=raw.get("author", ""),
+                    cover=raw.get("cover", ""),
+                    category=raw.get("category", ""),
+                    finished=finished,
+                    # gateway shelf has no per-book progress/readingTime, so the
+                    # only authoritative signal here is the finished flag (0/100).
+                    progress=100 if finished else 0,
+                    reading_time=0,
+                )
+            )
+        return books, {}
+
     async def get_notebooklist(self) -> list[str]:
-        """Return bookIds of books that actually have notes/highlights/thoughts."""
+        """bookIds of books that actually have notes/highlights/thoughts.
+
+        Web first, Skills gateway fallback (the web endpoint needs a cookie).
+        """
+        try:
+            return await self._get_notebooklist_web()
+        except Exception as exc:  # noqa: BLE001
+            if not self.has_gateway:
+                raise
+            logger.warning("web notebook list failed, gateway fallback: %s", exc)
+            return await self._get_notebooklist_gateway()
+
+    async def _get_notebooklist_web(self) -> list[str]:
         data = await self._get("/api/user/notebook")
         ids: list[str] = []
         for entry in data.get("books", []):
             bid = entry.get("bookId") or (entry.get("book") or {}).get("bookId")
             if bid:
                 ids.append(str(bid))
+        return ids
+
+    async def _get_notebooklist_gateway(self) -> list[str]:
+        ids: list[str] = []
+        last_sort: Optional[int] = None
+        while True:
+            kw: dict = {"count": 100}
+            if last_sort is not None:
+                kw["lastSort"] = last_sort
+            data = await self._gateway("/user/notebooks", **kw)
+            for entry in data.get("books", []) or []:
+                bid = entry.get("bookId") or (entry.get("book") or {}).get("bookId")
+                if bid:
+                    ids.append(str(bid))
+            if data.get("hasMore") != 1:
+                break
+            books = data.get("books", []) or []
+            if not books:
+                break
+            nxt = books[-1].get("sort")
+            if nxt is None or nxt == last_sort:
+                break
+            last_sort = nxt
         return ids
 
     async def get_book_info(self, book_id: str) -> BookInfo:
@@ -260,15 +335,26 @@ class WeReadClient:
             await asyncio.sleep(0.2)
         return result
 
-    async def get_bookmarklist(self, book_id: str) -> list[RawHighlight]:
+    async def get_bookmarklist(
+        self, book_id: str
+    ) -> tuple[list[RawHighlight], dict[int, str]]:
         # Highlights live on i.weread.qq.com and reject the plain web cookie with
         # -2012. Route through the Skills API gateway when a Key is configured;
         # otherwise fall back to the (usually empty) web endpoint.
-        if settings.weread_api_key:
+        # Returns (highlights, chapterUid->title) — the gateway response embeds
+        # `chapters`, which we harvest so we no longer need the cookie-based
+        # chapterInfos endpoint (that one is -2003 prone when sent many bookIds).
+        if self.api_key:
             data = await self._gateway("/book/bookmarklist", bookId=book_id)
         else:
             data = await self._get("/web/book/bookmarklist", params={"bookId": book_id})
         out: list[RawHighlight] = []
+        chapters: dict[int, str] = {}
+        for ch in data.get("chapters", []) or []:
+            try:
+                chapters[int(ch.get("chapterUid", 0))] = ch.get("title", "")
+            except (TypeError, ValueError):
+                pass
         for item in data.get("updated", []):
             mark = item.get("markText") or item.get("content")
             if not mark:
@@ -288,7 +374,7 @@ class WeReadClient:
                     book_range=item.get("range", ""),
                 )
             )
-        return out
+        return out, chapters
 
     async def get_readdata(self, mode: str, base_time: Optional[int] = None) -> dict:
         """Fetch reading-time statistics via the Skills gateway (/readdata/detail).
@@ -304,7 +390,76 @@ class WeReadClient:
         data = await self._gateway("/readdata/detail", **params)
         return data.get("readTimes", {}) or {}
 
+    # ---- reading insights (Skills gateway, live) --------------------------
+    # Served on-demand by the /api/insights endpoints. They do NOT touch the
+    # local SQLite store; all data comes straight from the Skills gateway.
+
+    async def get_recommend(self, count: int = 12, max_idx: int = 0) -> dict:
+        """Personalized "为你推荐" shelf (/book/recommend)."""
+        return await self._gateway("/book/recommend", count=count, maxIdx=max_idx)
+
+    async def get_similar(
+        self, book_id: str, count: int = 12, max_idx: int = 0, session_id: str = ""
+    ) -> dict:
+        """Similar-book recommendations for a given book (/book/similar).
+
+        The gateway requires `count` and `maxIdx` to be explicit; `sessionId`
+        is threaded through for pagination.
+        """
+        kw: dict = {"bookId": book_id, "count": count, "maxIdx": max_idx}
+        if session_id:
+            kw["sessionId"] = session_id
+        return await self._gateway("/book/similar", **kw)
+
+    async def get_book_bestbookmarks(self, book_id: str, chapter_uid: int = 0) -> dict:
+        """Book-wide popular highlights (/book/bestbookmarks).
+
+        Returns `items` (with markText + totalCount = reader count) and
+        `chapters` so callers can map chapterUid -> title.
+        """
+        return await self._gateway("/book/bestbookmarks", bookId=book_id, chapterUid=chapter_uid)
+
+    async def get_book_reviews(
+        self,
+        book_id: str,
+        review_list_type: int = 0,
+        count: int = 20,
+        max_idx: int = 0,
+        synckey: int = 0,
+    ) -> dict:
+        """Public reviews for a book (/review/list)."""
+        return await self._gateway(
+            "/review/list",
+            bookId=book_id,
+            reviewListType=review_list_type,
+            count=count,
+            maxIdx=max_idx,
+            synckey=synckey,
+        )
+
+    async def get_readdata_insights(self, mode: str = "overall", base_time: Optional[int] = None) -> dict:
+        """Full /readdata/detail payload (rankings + preferences), not just readTimes."""
+        kw: dict = {"mode": mode}
+        if base_time is not None:
+            kw["baseTime"] = base_time
+        return await self._gateway("/readdata/detail", **kw)
+
     async def get_reviewlist(self, book_id: str) -> list[RawThought]:
+        """Fetch a book's personal thoughts/reviews.
+
+        Prefer the Skills gateway (`/review/list/mine`) — it works with the
+        long-lived API Key and does NOT depend on the browser cookie, so
+        thoughts keep syncing even when the cookie has expired (-2012).
+        Falls back to the web endpoint when the gateway is unavailable.
+        """
+        if self.has_gateway:
+            try:
+                return await self._get_reviewlist_gateway(book_id)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("gateway reviewlist failed, web fallback: %s", exc)
+        return await self._get_reviewlist_web(book_id)
+
+    async def _get_reviewlist_web(self, book_id: str) -> list[RawThought]:
         data = await self._get(
             "/web/review/list",
             params={
@@ -329,12 +484,43 @@ class WeReadClient:
                     content=content,
                     chapter_uid=int(review.get("chapterUid", 0)),
                     review_type=int(review.get("type", 0)),
-                    # WeRead returns createTime in SECONDS; store as milliseconds.
                     create_time=int(review.get("createTime", 0)) * 1000,
                     book_range=review.get("range", ""),
                     quote=review.get("abstract", "") or "",
                 )
             )
+        return out
+
+    async def _get_reviewlist_gateway(self, book_id: str) -> list[RawThought]:
+        out: list[RawThought] = []
+        synckey = 0
+        while True:
+            data = await self._gateway(
+                "/review/list/mine", bookid=book_id, synckey=synckey, count=20
+            )
+            for item in data.get("reviews", []) or []:
+                review = item.get("review", item) if isinstance(item, dict) else {}
+                content = review.get("content", "")
+                if not content:
+                    continue
+                out.append(
+                    RawThought(
+                        book_id=book_id,
+                        review_id=str(review.get("reviewId", "")),
+                        content=content,
+                        chapter_uid=int(review.get("chapterUid", 0)),
+                        review_type=int(review.get("type", 0)),
+                        create_time=int(review.get("createTime", 0)) * 1000,
+                        book_range=review.get("range", ""),
+                        quote=review.get("abstract", "") or "",
+                    )
+                )
+            if data.get("hasMore") != 1:
+                break
+            nxt = data.get("synckey")
+            if nxt is None or nxt == synckey:
+                break
+            synckey = nxt
         return out
 
     # ---- orchestration ------------------------------------------------------
@@ -343,8 +529,8 @@ class WeReadClient:
         """Fetch everything: full shelf, then per-book chapters/highlights/thoughts."""
         result = SyncResult()
         cookies = await resolve_cookies()
-        if not cookies.cookie_header:
-            result.errors.append("无法获取微信读书 Cookie")
+        if not self.has_gateway and not (cookies and cookies.cookie_header):
+            result.errors.append("无法获取微信读书 Cookie 且未配置 WEREAD_API_KEY")
             return result
 
         # 1) Full shelf (metadata for all books -> reading calendar / book list)
@@ -365,20 +551,17 @@ class WeReadClient:
             b.book_id for b in result.books if b.book_id
         ]
 
-        # 3) Chapters for the target books (batched)
-        try:
-            chapters_map = await self.get_chapter_infos(target_ids)
-            for bid, ch in chapters_map.items():
-                result.chapters.update(ch)
-        except Exception as exc:  # noqa: BLE001
-            result.errors.append(f"chapters failed: {exc}")
+        # 3) Chapters are harvested from each book's bookmarklist response
+        #    (the gateway returns `chapters` alongside highlights), so we no
+        #    longer depend on the cookie-based chapterInfos endpoint (-2003).
 
-        # 4) Per-book highlights + thoughts
+        # 4) Per-book highlights + thoughts (gateway-first, cookie fallback)
         for bid in target_ids:
             await asyncio.sleep(delay)
             try:
-                hl = await self.get_bookmarklist(bid)
+                hl, chs = await self.get_bookmarklist(bid)
                 result.highlights.extend(hl)
+                result.chapters.update(chs)
             except Exception as exc:  # noqa: BLE001
                 result.errors.append(f"highlights[{bid}] failed: {exc}")
             try:
@@ -391,8 +574,14 @@ class WeReadClient:
 
 
 async def create_client() -> Optional[WeReadClient]:
-    """Resolve cookies and build a client, or None if cookies are unavailable."""
+    """Build a client if either a cookie or a Skills API Key is available.
+
+    The gateway (Bearer api_key) path does not depend on the browser cookie,
+    so a configured WEREAD_API_KEY alone is enough — this is what makes sync
+    resilient to the -2012 "cookie expired" error.
+    """
     cookies = await resolve_cookies()
-    if not cookies.cookie_header:
-        return None
-    return WeReadClient(cookie_header=cookies.cookie_header)
+    ch = cookies.cookie_header if cookies else ""
+    if settings.weread_api_key or ch:
+        return WeReadClient(cookie_header=ch, api_key=settings.weread_api_key)
+    return None
