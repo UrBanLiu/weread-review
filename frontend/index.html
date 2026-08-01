@@ -204,6 +204,11 @@
   .md code { background: var(--l0); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
   .md strong { color: var(--accent); }
   .ana-toolbar select { min-width: 150px; }
+  /* ---- report sectioned cards ---- */
+  .ana-section { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 14px 0; box-shadow: 0 1px 3px rgba(20, 30, 60, 0.04); }
+  .ana-section > h2:first-child { margin-top: 0; }
+  .ana-section h2 { font-size: 16px; margin: 16px 0 8px; color: var(--accent); border-left: 3px solid var(--accent); padding-left: 8px; }
+  .ana-section h3 { font-size: 14.5px; margin: 12px 0 4px; color: var(--text); }
   /* ---- insights (阅读洞察) ---- */
   .ins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 14px; }
   .ins-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fcfcff; display: flex; flex-direction: column; }
@@ -396,7 +401,7 @@
   <section class="panel" id="panel-analysis">
     <div class="card">
       <h2 style="margin-bottom:4px;">AI 阅读复盘</h2>
-      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:14px;">基于你这段时间在微信读书的划线 + 想法，由大模型提炼主题脉络与思考亮点。报告按周期生成并缓存，下次直接看，省 token。</div>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:14px;">基于你这段时间在微信读书的划线 + 想法，由大模型生成：一句话总览 · 核心主题与关键词 · 思考亮点 · 与你对话（AI 的视角与建议）· 给你的建议。报告按周期生成并缓存，下次直接看，省 token。</div>
       <div class="toolbar ana-toolbar">
         <div class="seg" id="anaTypeSeg">
           <button data-type="week">周</button>
@@ -1152,10 +1157,38 @@ function renderMarkdown(md) {
   flush();
   return html;
 }
+function renderReportSections(md) {
+  if (!md) return '';
+  const lines = md.split('\n');
+  const sections = [];
+  let cur = null;
+  for (const raw of lines) {
+    const m = raw.match(/^##\s+(.*)$/);
+    if (m) {
+      if (cur) sections.push(cur);
+      cur = { title: inlineMd(m[1].trim()), body: [] };
+    } else {
+      if (!cur) cur = { title: '', body: [] };
+      cur.body.push(raw);
+    }
+  }
+  if (cur) sections.push(cur);
+  // merge a leading untitled block into the first real section (model preamble)
+  if (sections.length > 1 && !sections[0].title) {
+    sections[1].body = sections[0].body.concat([''], sections[1].body);
+    sections.shift();
+  }
+  if (sections.length <= 1) return renderMarkdown(md); // fallback: not sectioned
+  return sections.map(s => {
+    const body = renderMarkdown(s.body.join('\n').trim());
+    const head = s.title ? `<h2>${s.title}</h2>` : '';
+    return `<div class="ana-section">${head}${body}</div>`;
+  }).join('');
+}
 function renderReport(d) {
   const s = d.stats || {};
   $('#anaMeta').textContent = `模型 ${d.model || ''} · 想法 ${s.thoughts||0} · 划线 ${s.highlights||0} · 生成于 ${fmtDate((d.created_at||0)*1000)}`;
-  $('#anaReport').innerHTML = renderMarkdown(d.content || '');
+  $('#anaReport').innerHTML = renderReportSections(d.content || '');
 }
 async function loadAnaPeriods() {
   try {
