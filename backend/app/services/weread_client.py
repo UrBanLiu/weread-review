@@ -229,18 +229,35 @@ class WeReadClient:
             finished=bool(data.get("finished", 0)),
         )
 
-    async def get_chapter_infos(self, book_ids: list[str]) -> dict[str, dict[int, str]]:
-        """Return mapping bookId -> {chapterUid: title}."""
+    async def get_chapter_infos(
+        self, book_ids: list[str], batch_size: int = 20
+    ) -> dict[str, dict[int, str]]:
+        """Return mapping bookId -> {chapterUid: title}.
+
+        The chapterInfos endpoint rejects the call with -2003 (参数格式错误)
+        when too many bookIds are sent at once, so we split into batches.
+        A failing batch is logged but does not abort the whole fetch.
+        """
         if not book_ids:
             return {}
-        data = await self._post("/web/book/chapterInfos", json_body={"bookIds": book_ids})
         result: dict[str, dict[int, str]] = {}
-        for entry in data.get("data", []):
-            bid = str(entry.get("bookId", ""))
-            chapters: dict[int, str] = {}
-            for ch in entry.get("updated", []):
-                chapters[int(ch.get("chapterUid", 0))] = ch.get("title", "")
-            result[bid] = chapters
+        for i in range(0, len(book_ids), batch_size):
+            chunk = book_ids[i : i + batch_size]
+            try:
+                data = await self._post(
+                    "/web/book/chapterInfos", json_body={"bookIds": chunk}
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("chapterInfos batch %d failed: %s", i // batch_size, exc)
+                await asyncio.sleep(0.2)
+                continue
+            for entry in data.get("data", []):
+                bid = str(entry.get("bookId", ""))
+                chapters: dict[int, str] = {}
+                for ch in entry.get("updated", []):
+                    chapters[int(ch.get("chapterUid", 0))] = ch.get("title", "")
+                result[bid] = chapters
+            await asyncio.sleep(0.2)
         return result
 
     async def get_bookmarklist(self, book_id: str) -> list[RawHighlight]:

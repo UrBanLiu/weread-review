@@ -17,4 +17,12 @@ venv/
 # 编辑器 / 系统
 .DS_Store
 *.swp
-.idea/
+.idea
+
+# 运行时日志（本地生成，勿提交）
+backend/server.log
+cc-startup.log
+backend-startup.log
+
+# 本地一次性备份（非源码）
+start-backend-only.bat/

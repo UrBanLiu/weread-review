@@ -715,9 +715,8 @@ async function loadCalendar(year) {
   const cell = 13, gap = 3, size = cell+gap, left = 30, top = 18;
   const W = left + weeks*size, H = top + 7*size;
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:none">`;
-  // weekday labels (rows: 0=Mon,2=Wed,4=Fri)
-  ['一','三','五'].forEach((w,i) => {
-    const r = i*2;
+  // weekday labels (row index = weekday: 0=Mon ... 6=Sun)
+  ['一','二','三','四','五','六','日'].forEach((w,r) => {
     svg += `<text x="0" y="${top + r*size + cell/2}" font-size="10" fill="var(--muted)">${w}</text>`;
   });
   // month labels
