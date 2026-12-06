@@ -11,18 +11,29 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
 from app.api.router import api_router
 from app.config import BACKEND_DIR, settings
 from app.database import init_db
-from app.scheduler import shutdown_scheduler, start_scheduler
+from app.scheduler import (
+    monthly_report_catchup_job,
+    shutdown_scheduler,
+    start_scheduler,
+    weekly_report_catchup_job,
+)
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
+# httpx emits one INFO line per outbound request and a single sync makes dozens;
+# those lines were ~85% of backend-startup.log. Keep warnings and errors only.
+for _noisy in ("httpx", "httpcore"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
+
 logger = logging.getLogger(__name__)
 
 
@@ -31,11 +42,22 @@ async def lifespan(app: FastAPI):
     init_db()
     logger.info("Database initialized")
     start_scheduler()
-    if settings.sync_on_startup:
-        # Fire-and-forget initial sync (fails gracefully if cookies unset).
-        asyncio.create_task(run_startup_sync())
+    # Fire-and-forget start-up work (both fail gracefully if cookies are unset).
+    asyncio.create_task(startup_jobs())
     yield
     shutdown_scheduler()
+
+
+async def startup_jobs() -> None:
+    """Sync first, then fill in reports the cron missed while the app was off.
+
+    Generated after the sync so the reports see the freshest highlights and
+    thoughts rather than whatever the database held last time.
+    """
+    if settings.sync_on_startup:
+        await run_startup_sync()
+    await weekly_report_catchup_job()
+    await monthly_report_catchup_job()
 
 
 async def run_startup_sync() -> None:
@@ -59,6 +81,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# The frontend is a single ~100 KB HTML file and the list endpoints return
+# 20-90 KB of JSON each; gzip cuts all of that by roughly 4x.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 app.include_router(api_router)
 

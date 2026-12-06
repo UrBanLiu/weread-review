@@ -30,3 +30,17 @@ backend-restart.log
 
 # 本地一次性备份（非源码）
 start-backend-only.bat/
+
+# WorkBuddy 项目记忆（本地会话数据，勿提交）
+.workbuddy/
+
+# 日志轮转文件（backend-startup.1.log 等）
+backend-startup.*.log
+backend-restart.*.log
+backend/server.*.log
+
+# 本地生成的报告导出
+reports/
+
+# bat 编码 bug 产生的 0 字节乱码残留
+绯荤粺*

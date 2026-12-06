@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     llm_model: str = "deepseek-chat"
     llm_base_url: str = "https://api.deepseek.com/v1"
 
+    # Report generation needs a much larger budget than a plain chat call:
+    # reasoning models (deepseek-v4-pro / reasoner) spend `max_tokens` on the
+    # thinking trace first, and a report that runs out mid-thought comes back
+    # with an empty body instead of partial text. 8000 was routinely exhausted.
+    llm_report_max_tokens: int = 32000
+    llm_report_timeout_seconds: int = 600
+
     # Database
     database_url: str = f"sqlite:///{DATA_DIR / 'weread.db'}"
 
@@ -46,14 +53,20 @@ class Settings(BaseSettings):
     sync_interval_hours: int = 2
     sync_on_startup: bool = True
 
+    # Cookie watcher: poll CookieCloud for a fresh wr_skey and sync immediately
+    # when it changes. A re-login then takes effect within minutes instead of
+    # waiting up to `sync_interval_hours` for the next periodic run.
+    cookie_watch_enabled: bool = True
+    cookie_watch_interval_minutes: int = 5
+
     # Server
     host: str = "0.0.0.0"
     port: int = 8000
     log_level: str = "info"
 
-    # Weekly email report (optional). When enabled, the scheduler sends the
-    # previous week's AI reading report to EMAIL_TO every Monday at 09:00
-    # (Asia/Shanghai). Uses stdlib smtplib — no extra dependency.
+    # Weekly report. The report itself is generated every Monday at 09:00
+    # (Asia/Shanghai) regardless of this flag; enabling email additionally sends
+    # it to EMAIL_TO. Uses stdlib smtplib — no extra dependency.
     email_enabled: bool = False
     email_smtp_host: str = ""
     email_smtp_port: int = 465  # 465 = SSL, 587 = STARTTLS
@@ -62,6 +75,29 @@ class Settings(BaseSettings):
     email_from: str = ""
     email_to: str = ""
     weekly_report_cron: str = "0 9 * * mon"  # minute hour day month weekday
+    monthly_report_cron: str = "0 9 1 * *"  # 每月 1 日 09:00 自动生成上月月报
+
+    # A book whose shelf progress reaches this percentage counts as finished even
+    # when the shelf's `finishReading` flag has not flipped yet. Crossing it
+    # triggers the same auto book-review as a real finish. 0 disables the rule.
+    finish_progress_threshold: int = 95
+
+    # On start-up, build any of the last N complete weeks that have no cached
+    # report. Covers Mondays when the machine was off at the cron time.
+    weekly_report_catchup_weeks: int = 3
+
+    # Same idea for the month report: on start-up, build any of the last N
+    # complete months with no cached report. Covers the 1st falling on a day
+    # the machine was off.
+    monthly_report_catchup_months: int = 3
+
+    # A cron run missed by less than this many seconds still fires (the machine
+    # was asleep at 09:00 and woke up later that morning). APScheduler's own
+    # default is 1 second, so any job without this is skipped outright when the
+    # machine is off at the cron time.
+    weekly_report_misfire_grace_seconds: int = 3600
+    monthly_report_misfire_grace_seconds: int = 3600
+    periodic_sync_misfire_grace_seconds: int = 3600
 
 
 @lru_cache

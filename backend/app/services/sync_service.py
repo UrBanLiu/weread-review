@@ -16,8 +16,10 @@ from typing import Optional
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import SessionLocal
 from app.models import Book, DailyReading, Highlight, ReadingLog, SyncLog, Thought
+from app.services.analysis_service import generate_book_review, get_cached_book_review
 from app.services.weread_client import create_client
 
 logger = logging.getLogger(__name__)
@@ -38,8 +40,11 @@ def ms_to_date(ms: int) -> str:
 
 # ---- per-entity upserts ----------------------------------------------------
 
-def _upsert_book(db: Session, info) -> None:
+def _upsert_book(db: Session, info, trust_progress: bool = True) -> bool:
+    """Persist a book row. Returns True if this sync *newly* marked it finished
+    (finished flipped from not-True to True) — used to trigger auto reviews."""
     book = db.get(Book, info.book_id)
+    was_finished = book.finished if book is not None else False
     if book is None:
         book = Book(book_id=info.book_id)
         db.add(book)
@@ -53,14 +58,31 @@ def _upsert_book(db: Session, info) -> None:
     book.isbn = info.isbn
     book.intro = info.intro
     book.score = info.score
-    book.finished = info.finished
-    # Reading status is derived from `progress` (0-100), not `finished`.
-    # Guard against the gateway fallback zeroing out richer web-sourced values:
-    # only overwrite when the new value is non-zero or nothing was stored yet.
-    if info.progress or not book.progress:
-        book.progress = info.progress
-    if info.reading_time or not book.reading_time_seconds:
-        book.reading_time_seconds = info.reading_time
+    # `finished` / `progress` / `reading_time_seconds` are ONLY authoritative
+    # when sourced from the web shelf. When the sync fell back to the Skills
+    # gateway (cookie expired, -2012), the gateway's `finishReading` is 1 for
+    # every book on the shelf and it has no real progress %, so trusting it
+    # would wrongly flip finished=True and overwrite progress with 0/100. In
+    # that case we keep the last web-sourced values untouched.
+    newly_finished = False
+    if trust_progress:
+        # Reading status is derived from `progress` (0-100), not `finished`.
+        # Only overwrite when the new value is non-zero or nothing was stored yet.
+        if info.progress or not book.progress:
+            book.progress = info.progress
+        if info.reading_time or not book.reading_time_seconds:
+            book.reading_time_seconds = info.reading_time
+        # The shelf's `finishReading` flag lags behind the real progress, so a
+        # book at or above `finish_progress_threshold` counts as finished too.
+        # Both routes feed the same auto book-review below.
+        threshold = settings.finish_progress_threshold
+        effective_finished = bool(info.finished) or (
+            threshold > 0 and (book.progress or 0) >= threshold
+        )
+        book.finished = effective_finished
+        if effective_finished and not was_finished:
+            newly_finished = True
+    return newly_finished
 
 
 def _highlight_exists(db: Session, hl) -> bool:
@@ -142,7 +164,23 @@ def _upsert_thought(db: Session, th, chapter_title: str) -> bool:
 
 # ---- main entrypoint -------------------------------------------------------
 
+_sync_lock = asyncio.Lock()
+
+
 async def run_sync(trigger: str = "manual") -> dict:
+    """Run a full sync, skipping if another one is already in flight.
+
+    Guarantees the periodic job, the manual trigger and the cookie watcher never
+    hit WeRead concurrently (which would waste requests and risk rate limiting).
+    """
+    if _sync_lock.locked():
+        logger.info("Sync skipped (already running): trigger=%s", trigger)
+        return {"status": "skipped", "message": "已有同步任务正在运行"}
+    async with _sync_lock:
+        return await _run_sync_inner(trigger)
+
+
+async def _run_sync_inner(trigger: str = "manual") -> dict:
     """Run a full sync. Returns a summary dict and writes a SyncLog row."""
     db = SessionLocal()
     log = SyncLog(trigger=trigger, status="running")
@@ -171,8 +209,10 @@ async def run_sync(trigger: str = "manual") -> dict:
         # provide a per-day reading DURATION, so we do not fabricate hourly data
         # (attributing a book's lifetime total to its last-update day was wrong
         # and produced impossible values like 350h in a single day).
+        newly_finished_ids: list[str] = []
         for info in result.books:
-            _upsert_book(db, info)
+            if _upsert_book(db, info, trust_progress=result.progress_trusted):
+                newly_finished_ids.append(info.book_id)
         db.flush()  # ensure books exist before FK references are committed
 
         for hl in result.highlights:
@@ -237,6 +277,19 @@ async def run_sync(trigger: str = "manual") -> dict:
             "Sync %s: books=%d highlights=+%d thoughts=+%d errors=%d",
             log.status, len(result.books), new_highlights, new_thoughts, len(result.errors),
         )
+
+        # Auto-generate single-book reviews for books that were just finished or
+        # that are finished & have notes but never reviewed. Runs in the
+        # background so it never blocks the sync response; both manual and
+        # scheduled syncs pick this up automatically.
+        try:
+            pending = _collect_pending_reviews(db, newly_finished_ids)
+            if pending:
+                logger.info("Auto book-review scheduled for %d book(s)", len(pending))
+                asyncio.create_task(_auto_review_worker(pending))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("auto book-review scheduling failed (non-fatal): %s", exc)
+
         return {
             "status": log.status,
             "books_synced": len(result.books),
@@ -307,3 +360,63 @@ def get_last_sync(db: Session) -> Optional[SyncLog]:
     return db.scalar(
         select(SyncLog).order_by(SyncLog.id.desc()).limit(1)
     )
+
+
+def _collect_pending_reviews(db: Session, priority_ids: Optional[list[str]] = None) -> list[str]:
+    """Finished books with notes but no cached book-review yet.
+
+    `priority_ids` (newly-finished this sync) are surfaced first and never
+    capped; the remaining backlog is capped so enabling auto-review for the
+    first time doesn't fire a hundred LLM calls at once. Leftovers are picked
+    up on subsequent syncs.
+    """
+    finished_books = (
+        db.execute(select(Book).where(Book.finished == True)).scalars().all()  # noqa: E712
+    )
+    if not finished_books:
+        return []
+
+    hl_rows = db.execute(
+        select(Highlight.book_id, func.count(Highlight.id)).group_by(Highlight.book_id)
+    ).all()
+    th_rows = db.execute(
+        select(Thought.book_id, func.count(Thought.id)).group_by(Thought.book_id)
+    ).all()
+    note_counts: dict[str, int] = {r[0]: r[1] for r in hl_rows}
+    for book_id, n in th_rows:
+        note_counts[book_id] = note_counts.get(book_id, 0) + n
+
+    pending = [
+        b.book_id
+        for b in finished_books
+        if note_counts.get(b.book_id, 0) > 0
+        and get_cached_book_review(b.book_id, db) is None
+    ]
+
+    if priority_ids:
+        prio_set = set(priority_ids)
+        prio_part = [bid for bid in pending if bid in prio_set]
+        backlog = [bid for bid in pending if bid not in prio_set][:50]
+        pending = prio_part + backlog
+    return pending
+
+
+async def _auto_review_worker(book_ids: list[str]) -> None:
+    """Generate book reviews in the background, one per book.
+
+    Per-book failure isolation (one bad book doesn't block the rest) and a
+    gentle pause between LLM calls to avoid hammering the provider.
+    """
+    for bid in book_ids:
+        db = SessionLocal()
+        try:
+            # Re-check: another concurrent run may have already reviewed it.
+            if get_cached_book_review(bid, db) is not None:
+                continue
+            await generate_book_review(bid, db)
+            logger.info("Auto book-review completed: %s", bid)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Auto book-review failed for %s: %s", bid, exc)
+        finally:
+            db.close()
+        await asyncio.sleep(1.5)

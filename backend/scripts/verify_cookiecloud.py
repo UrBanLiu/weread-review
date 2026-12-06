@@ -112,7 +112,7 @@ async def main() -> int:
         print("→ 正在用 Cookie 调用微信读书书架接口验证……")
         try:
             client = WeReadClient(cookie_header=result.cookie_header)
-            books, _progress = await client.get_bookshelf()
+            books, _progress, _web_ok = await client.get_bookshelf()
             if books:
                 ok(f"微信读书接口验证通过！书架返回 {len(books)} 本书")
                 for b in books[:5]:

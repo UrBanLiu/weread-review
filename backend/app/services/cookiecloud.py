@@ -192,6 +192,35 @@ async def fetch_from_cookiecloud() -> Optional[CookieResult]:
     return CookieResult(cookie_header=_cookies_to_header(cookies), cookies=cookies, source="cookiecloud")
 
 
+async def peek_wr_skey() -> Optional[str]:
+    """Return only the current ``wr_skey`` value from CookieCloud.
+
+    Used by the cookie watcher: a re-login on weread.qq.com issues a brand-new
+    wr_skey, so watching this single value lets us detect a fresh login and fire
+    an immediate sync. Cheaper and far less noisy than watching the whole
+    payload's ``update_time`` (the browser extension re-uploads every few
+    minutes even when the cookie content is unchanged).
+    """
+    if not (settings.cc_id and settings.cc_password):
+        return None
+    base = settings.cc_url.rstrip("/")
+    try:
+        async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
+            resp = await client.get(f"{base}/get/{settings.cc_id}")
+            resp.raise_for_status()
+            payload = resp.json()
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("peek_wr_skey: fetch failed: %s", exc)
+        return None
+    try:
+        decrypted = _decrypt_payload(payload, settings.cc_id, settings.cc_password)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("peek_wr_skey: decrypt failed: %s", exc)
+        return None
+    value = _extract_weread_cookies(decrypted).get("wr_skey")
+    return value or None
+
+
 async def resolve_cookies() -> CookieResult:
     """Resolve WeRead cookies: prefer CookieCloud, fall back to env WEREAD_COOKIE."""
     cc = await fetch_from_cookiecloud()

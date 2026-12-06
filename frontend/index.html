@@ -1,84 +1,104 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<meta http-equiv="Pragma" content="no-cache" />
-<meta http-equiv="Expires" content="0" />
+<html lang="zh-CN" data-page-node-id="EhGAS2vdYc1UNokfbBQWzu">
+<head data-page-node-id="svkyZlKx7SyLUrVdN2W91j">
+<meta charset="UTF-8" data-page-node-id="zQxiPqGfLrvwFFDCRYCkFs" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="fFCZ6ebEmz2SGWmLjUWnay" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="qMQHufFnHd1G5kBBrAXotK" />
+<meta http-equiv="Pragma" content="no-cache" data-page-node-id="bWgSQO4OrVkwCANv64zY58" />
+<meta http-equiv="Expires" content="0" data-page-node-id="CbbOMnxVCit5pRRlkCHgfP" />
 <title>微信读书 · 阅读复盘</title>
 <style>
   :root {
-    --bg: #f7f7fb;
-    --card: #ffffff;
-    --text: #1f1f29;
-    --muted: #6b6b7b;
-    --border: #e7e7ef;
-    --accent: #534AB7;
-    --accent-light: #EEEDFE;
-    --teal: #0F6E56;
-    --amber: #b06a12;
-    --coral: #993C1D;
-    --l0: #eceef4;
-    --l1: #d8d2f6;
-    --l2: #b3a8ee;
-    --l3: #7d6fd9;
-    --l4: #534AB7;
-    --radius: 12px;
-    --shadow: 0 1px 3px rgba(20,20,40,.06), 0 6px 18px rgba(20,20,40,.04);
+    --bg: #faf8f3;
+    --card: #fffdf9;
+    --text: #2a2a24;
+    --muted: #7a746a;
+    --border: #e8e2d6;
+    --accent: #1e4a8e;
+    --accent-bright: #2563eb;
+    --accent-light: #e6efff;
+    --teal: #3d6b5f;
+    --amber: #a87a2c;
+    --coral: #a35d3a;
+    --gold: #b07d3f;
+    --l0: #eef2f8;
+    --l1: #d9e6f8;
+    --l2: #a9c8f4;
+    --l3: #6da3f0;
+    --l4: #2563eb;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(30,74,142,.06), 0 8px 24px rgba(30,74,142,.07);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  ::selection { background: var(--accent-bright); color: #fff; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #ddd3c0; border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-bright); }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1; letter-spacing: .01em;
   }
   header {
-    background: linear-gradient(120deg, #534AB7, #6f64d6);
-    color: #fff; padding: 18px 28px; display: flex; align-items: center;
+    background: #f6f2e9;
+    background-image:
+      radial-gradient(720px 200px at 96% -60%, rgba(37,99,235,.22), transparent 60%),
+      radial-gradient(520px 180px at 90% 130%, rgba(176,125,63,.10), transparent 60%);
+    color: var(--text); padding: 20px 28px; display: flex; align-items: center;
     justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    position: relative;
   }
-  header h1 { font-size: 19px; font-weight: 600; letter-spacing: .5px; }
-  header .sub { font-size: 12px; opacity: .8; margin-top: 2px; }
-  .sync-box { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-  .sync-status { opacity: .9; }
+  header h1 { font-size: 19px; font-weight: 600; letter-spacing: .06em; color: var(--accent); }
+  header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; letter-spacing: .04em; }
+  .sync-box { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text); }
+  .sync-status { opacity: .8; }
   button {
-    font-family: inherit; cursor: pointer; border: none; border-radius: 8px;
-    padding: 8px 14px; font-size: 13px; font-weight: 500; transition: .15s;
+    font-family: inherit; cursor: pointer; border: none; border-radius: 9px;
+    padding: 8px 14px; font-size: 13px; font-weight: 500;
+    transition: transform .12s ease, background .15s ease, color .15s ease;
   }
-  .btn-primary { background: #fff; color: var(--accent); }
-  .btn-primary:hover { background: #f0eeff; }
-  .btn-ghost { background: rgba(255,255,255,.15); color: #fff; }
-  .btn-ghost:hover { background: rgba(255,255,255,.28); }
+  button:active { transform: scale(.97); }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent-bright); outline-offset: 2px;
+  }
+  .btn-primary { background: var(--accent-bright); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--accent-light); }
   nav {
-    display: flex; gap: 4px; padding: 0 22px; background: var(--card);
+    display: flex; gap: 4px; padding: 0 22px; background: rgba(255,253,249,.82);
     border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
   nav button {
     background: none; color: var(--muted); padding: 14px 18px; border-radius: 0;
     font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent;
   }
-  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 22px 60px; }
+  nav button.active { color: var(--accent-bright); border-bottom-color: var(--accent-bright); font-weight: 600; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 30px 24px 64px; }
   .panel { display: none; }
-  .panel.active { display: block; animation: fade .2s ease; }
-  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+  .panel.active { display: block; animation: fadeUp .3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    padding: 18px 20px; box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.85); margin-bottom: 18px;
   }
   .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
   .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
   .stat {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; text-align: center; box-shadow: var(--shadow);
+    padding: 16px 18px; text-align: left; box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.85);
   }
-  .stat .num { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .num { font-size: 25px; font-weight: 700; color: var(--accent-bright); line-height: 1.15;
+    font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
   .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .stat .ic { width: 38px; height: 38px; border-radius: 50%; font-size: 19px; margin: 0 auto 10px;
-    display: flex; align-items: center; justify-content: center; }
+  .stat .ic { width: 38px; height: 38px; border-radius: 12px; font-size: 18px; margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-light); color: var(--accent-bright); }
   .stat { cursor: pointer; transition: .15s; }
-  .stat:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(20,20,40,.1); }
+  .stat:hover { transform: translateY(-3px); box-shadow: 0 8px 26px rgba(37,99,235,.14), inset 0 1px 0 rgba(255,255,255,.85); }
   .stat .hint { font-size: 10.5px; color: var(--accent); margin-top: 4px; opacity: .7; }
   .heatmap-scroll { overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
   .legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 10px; justify-content: flex-end; }
@@ -91,12 +111,12 @@
     border-radius: 20px; padding: 2px 10px; font-size: 12px; margin-right: 6px; }
   .item {
     border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
-    background: #fcfcff;
+    background: #fffdf9;
   }
   .item .meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; gap: 10px; flex-wrap: wrap; }
   .item .book { color: var(--accent); font-weight: 500; }
-  .quote { border-left: 3px solid var(--teal); background: #f1faf6; padding: 8px 12px;
-    border-radius: 0 8px 8px 0; color: #1f3b34; margin-bottom: 8px; font-size: 13.5px; }
+  .quote { border-left: 3px solid var(--teal); background: #f2f7f4; padding: 8px 12px;
+    border-radius: 0 8px 8px 0; color: #2c4a40; margin-bottom: 8px; font-size: 13.5px; }
   .content { color: var(--text); }
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
   .toolbar input, .toolbar select {
@@ -106,22 +126,24 @@
   .toolbar input[type=text] { min-width: 180px; }
   .toolbar .grow { flex: 1; }
   .btn-line { background: var(--accent); color: #fff; }
-  .btn-line:hover { background: #433a9e; }
+  .btn-line:hover { background: var(--accent-bright); }
   .empty { color: var(--muted); text-align: center; padding: 30px; font-size: 13px; }
   table.top { width: 100%; border-collapse: collapse; font-size: 13px; }
   table.top th, table.top td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
   table.top th { color: var(--muted); font-weight: 500; }
+  table.top tbody tr:hover td { background: rgba(37,99,235,.045); }
   table.top td.num { color: var(--accent); font-weight: 600; text-align: right; }
   .book-row { display: flex; align-items: center; gap: 12px; }
   .book-row img { width: 38px; height: 52px; object-fit: cover; border-radius: 4px; background: #eee; }
   /* ---- top books (划线最多的书) ---- */
   .tb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
   .tb-card { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-    background: #fcfcff; display: flex; flex-direction: column; align-items: center; text-align: center; transition: .15s; }
-  .tb-card:hover { box-shadow: 0 4px 14px rgba(20,20,40,.1); transform: translateY(-2px); }
+    background: #fffdf9; display: flex; flex-direction: column; align-items: center; text-align: center; transition: .18s; overflow: hidden; }
+  .tb-card:hover { box-shadow: 0 10px 28px rgba(37,99,235,.13); transform: translateY(-3px); }
+  .tb-card:hover .tb-cover { transform: scale(1.05); }
   .tb-rank { position: absolute; top: 6px; left: 6px; width: 21px; height: 21px; line-height: 21px;
     text-align: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; }
-  .tb-cover { width: 100%; height: 148px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; }
+  .tb-cover { width: 100%; height: 148px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; transition: transform .3s ease; }
   .tb-nocov { display: flex; align-items: center; justify-content: center; font-size: 36px; background: var(--l1); color: var(--accent); }
   .tb-title { font-size: 12.5px; font-weight: 600; line-height: 1.4; max-height: 2.8em; overflow: hidden; }
   .tb-author { font-size: 11px; color: var(--muted); margin: 3px 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
@@ -134,7 +156,7 @@
   .bh-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
   .bh-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
   .tooltip {
-    position: fixed; pointer-events: none; background: #1f1f29; color: #fff; font-size: 12px;
+    position: fixed; pointer-events: none; background: var(--accent); color: #f5f2ea; font-size: 12px;
     padding: 7px 10px; border-radius: 6px; z-index: 50; opacity: 0; transition: opacity .1s;
     white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.25);
   }
@@ -145,6 +167,28 @@
     border-radius: 8px; background: #fff; color: var(--text); cursor: pointer;
   }
   .loading { color: var(--muted); padding: 20px; text-align: center; }
+  /* ---- 状态补全：骨架屏 / 空状态 / 错误状态 ---- */
+  @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+  .skel { background: linear-gradient(90deg, #edf1f8 25%, #dce5f3 37%, #edf1f8 63%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 8px; }
+  .stat-skel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+  .stat-skel .skel-ic { width: 38px; height: 38px; border-radius: 12px; margin-bottom: 12px; }
+  .stat-skel .skel-num { width: 60%; height: 24px; }
+  .stat-skel .skel-lbl { width: 40%; height: 12px; margin-top: 8px; }
+  .skel-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .skel-row:last-child { border-bottom: none; }
+  .skel-cover { width: 38px; height: 52px; border-radius: 4px; flex-shrink: 0; }
+  .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .skel-lines .skel { height: 12px; }
+  .skel-lines .skel.w60 { width: 60%; }
+  .skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
+  .skel-grid .skel-cover { width: 100%; height: 148px; }
+  .skel-heat { width: 100%; height: 180px; }
+  .state-empty, .state-error { text-align: center; padding: 36px 20px; color: var(--muted); }
+  .state-empty .se-icon { width: 46px; height: 46px; border-radius: 50%; background: var(--accent-light); color: var(--accent-bright); font-size: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+  .state-empty .se-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .state-empty .se-sub { font-size: 12px; margin-top: 5px; }
+  .state-error { color: var(--coral); background: #fdf0ea; border: 1px solid #f3d9cc; border-radius: 12px; padding: 16px 18px; text-align: left; font-size: 12.5px; }
+  .state-error .se-title { font-weight: 600; margin-bottom: 4px; }
   /* ---- shelf (书架) ---- */
   .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .seg button { background: #fff; color: var(--muted); border: none; padding: 7px 13px; font-size: 13px; border-right: 1px solid var(--border); }
@@ -157,19 +201,21 @@
   .pbar { display: flex; align-items: center; gap: 10px; font-size: 13px; }
   .pbar .plbl { width: 86px; color: var(--text); flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pbar .ptrack { flex: 1; height: 10px; background: var(--l0); border-radius: 6px; overflow: hidden; }
-  .pbar .pfill { display: block; height: 100%; background: linear-gradient(90deg, var(--l3), var(--accent)); }
+  .pbar .pfill { display: block; height: 100%; background: linear-gradient(90deg, #93c5fd, var(--accent-bright)); }
   .pbar .pval { width: 48px; text-align: right; color: var(--muted); flex-shrink: 0; }
   .folder { margin-bottom: 22px; }
   .folder-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
   .folder-name { font-size: 16px; font-weight: 600; color: var(--accent); }
   .folder-meta { font-size: 12px; color: var(--muted); }
   .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-  .book-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fcfcff; display: flex; flex-direction: column; }
-  .bc-cover { width: 100%; height: 112px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; }
+  .book-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fffdf9; display: flex; flex-direction: column; overflow: hidden; transition: .18s; }
+  .book-card:hover { box-shadow: 0 10px 28px rgba(37,99,235,.13); transform: translateY(-3px); }
+  .book-card:hover .bc-cover { transform: scale(1.05); }
+  .bc-cover { width: 100%; height: 112px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; transition: transform .3s ease; }
   .bc-title { font-size: 13px; font-weight: 600; line-height: 1.35; max-height: 2.7em; overflow: hidden; }
   .bc-author { font-size: 11.5px; color: var(--muted); margin: 3px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bc-badge { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 12px; align-self: flex-start; margin-bottom: 6px; }
-  .bc-unread { background: #eceef4; color: #6b6b7b; }
+  .bc-unread { background: #f0ece2; color: var(--muted); }
   .bc-reading { background: #e3f5ef; color: var(--teal); }
   .bc-finished { background: var(--accent-light); color: var(--accent); }
   .bc-prog { display: flex; align-items: center; gap: 6px; margin-top: auto; }
@@ -182,11 +228,13 @@
   /* ---- book library (划线/想法 书库网格) ---- */
   .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
   .lib-card { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-    background: #fcfcff; display: flex; flex-direction: column; align-items: center; text-align: center;
-    cursor: pointer; transition: .15s; }
-  .lib-card:hover { box-shadow: 0 4px 14px rgba(20,20,40,.1); transform: translateY(-2px); }
-  .lib-card.lib-active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
-  .lib-cover { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; }
+    background: #fffdf9; display: flex; flex-direction: column; align-items: center; text-align: center;
+    cursor: pointer; transition: .18s; overflow: hidden; }
+  .lib-card:hover { box-shadow: 0 10px 28px rgba(37,99,235,.13); transform: translateY(-3px); }
+  .lib-card:hover .lib-cover { transform: scale(1.05); }
+  .lib-card.lib-active { border-color: var(--accent-bright); box-shadow: 0 0 0 2px var(--accent-light); }
+  .lib-card.lib-active:hover { box-shadow: 0 0 0 2px var(--accent-light), 0 10px 28px rgba(37,99,235,.13); }
+  .lib-cover { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; transition: transform .3s ease; }
   .lib-nocov { display: flex; align-items: center; justify-content: center; font-size: 34px; background: var(--l1); color: var(--accent); }
   .lib-title { font-size: 12.5px; font-weight: 600; line-height: 1.4; max-height: 2.8em; overflow: hidden; }
   .lib-author { font-size: 11px; color: var(--muted); margin: 3px 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
@@ -205,26 +253,50 @@
   .md strong { color: var(--accent); }
   .ana-toolbar select { min-width: 150px; }
   /* ---- report sectioned cards ---- */
-  .ana-section { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 14px 0; box-shadow: 0 1px 3px rgba(20, 30, 60, 0.04); }
+  .ana-section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin: 14px 0; box-shadow: 0 1px 2px rgba(80,60,30,.04), inset 0 1px 0 rgba(255,255,255,.85); position: relative; }
+  .ana-section::before { content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-bright), transparent); opacity: .45; border-radius: 2px; }
   .ana-section > h2:first-child { margin-top: 0; }
   .ana-section h2 { font-size: 16px; margin: 16px 0 8px; color: var(--accent); border-left: 3px solid var(--accent); padding-left: 8px; }
   .ana-section h3 { font-size: 14.5px; margin: 12px 0 4px; color: var(--text); }
+  /* ---- AI 复盘模块化版式：题记卡 / 主题标签云 / 引用卡 ---- */
+  .ana-quote { background: linear-gradient(135deg, #eef2f8, #e6efff); border: 1px solid var(--border);
+    border-left: 3px solid var(--gold); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
+  .ana-quote-title { font-size: 12px; font-weight: 600; color: var(--accent-bright); letter-spacing: .08em; margin-bottom: 8px; }
+  .ana-quote-body { font-size: 16.5px; font-weight: 500; line-height: 1.7; color: var(--text); }
+  .ana-quote-meta { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .ana-themes { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
+  .ana-theme { display: flex; gap: 10px; align-items: baseline; }
+  .ana-theme-name { width: 84px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .ana-theme-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .ana-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .ana-tag { font-size: 12px; background: var(--accent-light); color: var(--accent); border-radius: 20px; padding: 3px 11px; }
+  .ana-hl-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .ana-hl { display: flex; gap: 12px; align-items: flex-start; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+  .ana-hl-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-bright); color: #fff;
+    font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .ana-hl-body { flex: 1; min-width: 0; }
+  .ana-hl-quote { font-size: 14px; line-height: 1.65; color: var(--text); }
+  .ana-hl-cmt { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.6; }
   /* ---- insights (阅读洞察) ---- */
   .ins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 14px; }
-  .ins-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fcfcff; display: flex; flex-direction: column; }
-  .ins-cover { width: 100%; height: 128px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; }
+  .ins-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fffdf9; display: flex; flex-direction: column; overflow: hidden; transition: .18s; }
+  .ins-card:hover { box-shadow: 0 10px 28px rgba(37,99,235,.13); transform: translateY(-3px); }
+  .ins-card:hover .ins-cover { transform: scale(1.05); }
+  .ins-cover { width: 100%; height: 128px; object-fit: cover; border-radius: 6px; background: #eee; margin-bottom: 8px; transition: transform .3s ease; }
   .ins-nocov { display: flex; align-items: center; justify-content: center; font-size: 30px; background: var(--l1); color: var(--accent); }
   .ins-title { font-size: 13px; font-weight: 600; line-height: 1.35; max-height: 2.7em; overflow: hidden; }
   .ins-author { font-size: 11.5px; color: var(--muted); margin: 3px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ins-reason { font-size: 11.5px; color: var(--accent); margin-top: 4px; line-height: 1.5; }
   .ins-link { font-size: 12px; color: var(--accent); text-decoration: none; margin-top: auto; padding-top: 6px; }
   .ins-link:hover { text-decoration: underline; }
-  .rv { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fcfcff; }
+  .rv { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fffdf9; }
   .rv .meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .rv .who { color: var(--accent); font-weight: 500; }
   .rv .stars { color: #e6a23c; letter-spacing: 1px; }
   .rv .content { color: var(--text); font-size: 13.5px; line-height: 1.7; }
-  .best { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fcfcff; }
+  .best { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fffdf9; }
   .best .cnt { font-size: 11.5px; color: var(--coral); font-weight: 600; margin-bottom: 4px; }
   .best .meta { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
   .best .content { color: var(--text); font-size: 13.5px; line-height: 1.7; }
@@ -236,16 +308,16 @@
   .rank-title { font-size: 13.5px; font-weight: 600; line-height: 1.4; }
   .rank-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .rank-time { font-size: 13px; color: var(--accent); font-weight: 600; white-space: nowrap; }
-  .rank-tags { display: inline-block; font-size: 11px; color: var(--coral); background: #fdeae3; border-radius: 10px; padding: 1px 8px; margin-left: 6px; }
+  .rank-tags { display: inline-block; font-size: 11px; color: var(--coral); background: #f6e7dc; border-radius: 10px; padding: 1px 8px; margin-left: 6px; }
   .author-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 14px 12px 0; }
   .author-chip .an { font-size: 13px; font-weight: 500; }
   .author-chip .am { font-size: 11.5px; color: var(--muted); }
   .stat-line { display: flex; gap: 24px; flex-wrap: wrap; margin: 4px 0 16px; }
   .stat-line .sl { font-size: 13px; color: var(--muted); }
-  .stat-line .sv { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .stat-line .sv { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   @media (max-width: 720px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    .wrap { padding: 16px 14px 48px; }
+    .wrap { padding: 18px 14px 48px; }
     header { padding: 14px 16px; }
     header h1 { font-size: 17px; }
     .card h2 { font-size: 14px; margin-bottom: 10px; }
@@ -275,213 +347,230 @@
   }
 </style>
 </head>
-<body>
-<header>
-  <div>
-    <h1>微信读书 · 阅读复盘</h1>
-    <div class="sub">你的划线、想法与阅读轨迹，一图尽览</div>
+<body data-page-node-id="I4gLAs8Xm5FFpkXGIFc3zS">
+<header data-page-node-id="Sd6yn1zQAdBesgSikf0aVY">
+  <div data-page-node-id="MqC0OjE5bpmopNjiBKsgtN">
+    <h1 data-page-node-id="DpKnsqodGhDE8VGPyd2er9">微信读书 · 阅读复盘</h1>
+    <div class="sub" data-page-node-id="adsZuk05tZ0LFR2Hy3GBrd">你的划线、想法与阅读轨迹，一图尽览</div>
   </div>
-  <div class="sync-box">
-    <span class="sync-status" id="syncStatus">同步状态：加载中…</span>
-    <button class="btn-ghost" id="syncBtn">立即同步</button>
+  <div class="sync-box" data-page-node-id="oTEVk9SmjjRTirOZfLgf4n">
+    <span class="sync-status" id="syncStatus" data-page-node-id="BrXgMiE9f5PNCPzeVwhDH8">同步状态：加载中…</span>
+    <button class="btn-ghost" id="syncBtn" data-page-node-id="MhDUemjZ31Fv8W7m5ol54j">立即同步</button>
   </div>
 </header>
 
-<nav>
-  <button data-tab="overview" class="active">概览</button>
-  <button data-tab="shelf">书架</button>
-  <button data-tab="highlights">划线</button>
-  <button data-tab="thoughts">想法</button>
-  <button data-tab="analysis">AI 分析</button>
-  <button data-tab="insights">阅读洞察</button>
+<nav data-page-node-id="MbLVvCCEeq7yUHWRywdFZN">
+  <button data-tab="overview" class="active" data-page-node-id="HB2yXGeTfOjDQ611dQ7jHs">概览</button>
+  <button data-tab="shelf" data-page-node-id="G5zunmHfJnNAqgXMYlGKvq">书架</button>
+  <button data-tab="highlights" data-page-node-id="xIyOAHMRLIkawnJ4FH8OId">划线</button>
+  <button data-tab="thoughts" data-page-node-id="M5dQpYGsWPwu6XmwqAdzPG">想法</button>
+  <button data-tab="analysis" data-page-node-id="LImGB92B2pXFnCKYtM5nOX">AI 分析</button>
+  <button data-tab="insights" data-page-node-id="X3qRWu3c9Vl4oyYbjAWJQu">阅读洞察</button>
 </nav>
 
-<div class="wrap">
+<div class="wrap" data-page-node-id="kVjZW4rjx6RIhtamSaUYuH">
   <!-- ============ 概览 ============ -->
-  <section class="panel active" id="panel-overview">
-    <div class="stats-grid" id="statCards"></div>
-    <div class="card" style="margin-top:18px;">
-      <div class="flex-between">
-        <h2 style="margin:0;">每月阅读活跃度（划线 + 想法条数）</h2>
-        <select id="trendYear" class="yr-select" title="选择年份"></select>
+  <section class="panel active" id="panel-overview" data-page-node-id="vyQMOV5s9WWGGYMiv8GKDf">
+    <div class="stats-grid" id="statCards" data-page-node-id="tuNXW0R9LTA1qAaHlqVYnw"></div>
+    <div class="card" style="margin-top:18px;" data-page-node-id="y8lmtBHMkoo6Qv4k1lGtHI">
+      <div class="flex-between" data-page-node-id="jEk77yxJJnsbLcANeDz0v5">
+        <h2 style="margin:0;" data-page-node-id="sEVkcHDooiGH914VHWLFZT">每月阅读活跃度（划线 + 想法条数）</h2>
+        <select id="trendYear" class="yr-select" title="选择年份" data-page-node-id="bVP6qPLfItg2h5e5deTYIr"></select>
       </div>
-      <div class="sub" style="color:var(--muted);font-size:12px;margin:4px 0 8px;">微信读书网页端不提供按天阅读时长，这里用「当月划线+想法条数」衡量投入度；可切换年份查看</div>
-      <div id="trendChart" class="heatmap-scroll"></div>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin:4px 0 8px;" data-page-node-id="fzM7aSq6VOAHt4nwDv0XoE">微信读书网页端不提供按天阅读时长，这里用「当月划线+想法条数」衡量投入度；可切换年份查看</div>
+      <div id="trendChart" class="heatmap-scroll" data-page-node-id="DtR6Xt0AT8cayd2SPI7Han"></div>
     </div>
-    <div class="card">
-      <div class="flex-between">
-        <h2 style="margin:0;">阅读日历（每日阅读活跃度）</h2>
-        <div class="year-nav" style="margin-bottom:0">
-          <button class="btn-ghost" id="prevYear" style="background:var(--accent-light);color:var(--accent)">‹</button>
-          <span class="yr" id="yearLabel"></span>
-          <button class="btn-ghost" id="nextYear" style="background:var(--accent-light);color:var(--accent)">›</button>
+    <div class="card" data-page-node-id="I3zMHGyAZPAVbQmhxphXUx">
+      <div class="flex-between" data-page-node-id="4SQfxeHhJUtAkmDYrOkM2T">
+        <h2 style="margin:0;" data-page-node-id="KosR0I1Q0nMu4DYjY1DtYe">阅读日历（每日阅读活跃度）</h2>
+        <div class="year-nav" style="margin-bottom:0" data-page-node-id="SJMtodUP1sySDaPcs1hrqI">
+          <button class="btn-ghost" id="prevYear" style="background:var(--accent-light);color:var(--accent)" data-page-node-id="Gn8iUS5ZmsT02mcs4PrxED">‹</button>
+          <span class="yr" id="yearLabel" data-page-node-id="OBvCTtnkhZ31ZNruB71RLZ"></span>
+          <button class="btn-ghost" id="nextYear" style="background:var(--accent-light);color:var(--accent)" data-page-node-id="HGBD4qDDKPUZpPMXt4OBBH">›</button>
         </div>
       </div>
-      <div class="sub" style="color:var(--muted);font-size:12px;margin:4px 0 8px;">颜色深浅代表当日划线+想法条数；点击某天查看当日阅读详情</div>
-      <div class="heatmap-scroll"><div id="heatmap"></div></div>
-      <div class="legend">
+      <div class="sub" style="color:var(--muted);font-size:12px;margin:4px 0 8px;" data-page-node-id="OdJTZ9H2VrJtJtOf6a6D34">颜色深浅代表当日划线+想法条数；点击某天查看当日阅读详情</div>
+      <div class="heatmap-scroll" data-page-node-id="diuXo5zRDsqSYs8yKCgqif"><div id="heatmap" data-page-node-id="dZ2zxx3jprgEiBCWV0vJ1S"></div></div>
+      <div class="legend" data-page-node-id="uaQdiyprpN7OEIwlsgcfHf">
         少
-        <span class="sq" style="background:var(--l0)"></span>
-        <span class="sq" style="background:var(--l1)"></span>
-        <span class="sq" style="background:var(--l2)"></span>
-        <span class="sq" style="background:var(--l3)"></span>
-        <span class="sq" style="background:var(--l4)"></span>
+        <span class="sq" style="background:var(--l0)" data-page-node-id="653ySVNC8XLv1f8QcQcCWT"></span>
+        <span class="sq" style="background:var(--l1)" data-page-node-id="9owFcjorsLJAjny6bWGpla"></span>
+        <span class="sq" style="background:var(--l2)" data-page-node-id="Be5AI3CQhtOI8WuBQhdWNz"></span>
+        <span class="sq" style="background:var(--l3)" data-page-node-id="aOEwrIGDSDl2DakR37a7QD"></span>
+        <span class="sq" style="background:var(--l4)" data-page-node-id="RYuab6kpDAZ0Pu2iAYb06L"></span>
         多
       </div>
-      <div class="day-detail" id="dayDetail"></div>
+      <div class="day-detail" id="dayDetail" data-page-node-id="mfJ4ZdAegSvnN6phlemghq"></div>
     </div>
-    <div class="card">
-      <div class="flex-between">
-        <h2 style="margin:0;">划线最多的书</h2>
-        <button class="btn-primary" id="topCovToggle" style="background:var(--accent-light);color:var(--accent)">隐藏封面</button>
+    <div class="card" data-page-node-id="z3Hnr1LmiFn0lzyBW9eogl">
+      <div class="flex-between" data-page-node-id="X7sMP5yQWJbgwlPTGBEGbF">
+        <h2 style="margin:0;" data-page-node-id="Dzjq20JjVzfGetE0EmDWx6">划线最多的书</h2>
+        <button class="btn-primary" id="topCovToggle" style="background:var(--accent-light);color:var(--accent)" data-page-node-id="yWusktYGjDMGnhJcPHtgIU">隐藏封面</button>
       </div>
-      <div class="tb-grid" id="topBooks" style="margin-top:14px;"></div>
+      <div class="tb-grid" id="topBooks" style="margin-top:14px;" data-page-node-id="tLG26QoCAVfV7AlxGXSZU1"></div>
     </div>
   </section>
 
   <!-- ============ 划线 ============ -->
-  <section class="panel" id="panel-highlights">
-    <div class="card">
-      <h2 style="margin-bottom:4px;">书库（点击书查看全部划线）</h2>
-      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;">搜索书名或作者，点击任意一本书即可查看它的全部划线（按阅读顺序排列，不用管日期）；选「全部书籍」可按关键词搜所有划线</div>
-      <div class="toolbar">
-        <input type="text" id="hlBookKw" placeholder="搜索书名 / 作者…" class="grow" />
-        <span id="hlBookCount" style="color:var(--muted);font-size:13px;"></span>
+  <section class="panel" id="panel-highlights" data-page-node-id="9eG48vsQlnenSaZlKex1UQ">
+    <div class="card" data-page-node-id="psHCPEFjnQsMh5gLE0cPvt">
+      <h2 style="margin-bottom:4px;" data-page-node-id="didJx667LycEHs6GnBZOxm">书库（点击书查看全部划线）</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;" data-page-node-id="5bgYkjpyez0AiQ9qVByHRN">搜索书名或作者，点击任意一本书即可查看它的全部划线（按阅读顺序排列，不用管日期）；选「全部书籍」可按关键词搜所有划线</div>
+      <div class="toolbar" data-page-node-id="sUcb5yArmUEnPW1V4ukzFl">
+        <input type="text" id="hlBookKw" placeholder="搜索书名 / 作者…" class="grow" data-page-node-id="f16dnEP64Q1uUohEPO3VXq" />
+        <span id="hlBookCount" style="color:var(--muted);font-size:13px;" data-page-node-id="S7ks8FzixGynqXOPtsyCKK"></span>
       </div>
-      <div class="lib-grid" id="hlBookGrid"></div>
-      <div id="hlExpandWrap" style="text-align:center;margin-top:12px;"></div>
+      <div class="lib-grid" id="hlBookGrid" data-page-node-id="Q9JaSUAylwQ73Ui0Rd1aVu"></div>
+      <div id="hlExpandWrap" style="text-align:center;margin-top:12px;" data-page-node-id="3v9wKAtYcIC9ElfybgJtf2"></div>
     </div>
-    <div class="card">
-      <div class="toolbar">
-        <span id="hlBookName" style="font-weight:600;color:var(--accent)"></span>
-        <input type="text" id="hlKw" placeholder="搜索划线内容…" />
-        <button class="btn-line" id="hlSearch">查看</button>
-        <span class="grow"></span>
-        <button class="btn-primary" id="hlClear" style="display:none;background:var(--accent-light);color:var(--accent)">返回书库</button>
-        <span id="hlCount" style="color:var(--muted);font-size:13px;"></span>
+    <div class="card" data-page-node-id="j11eSoVoeyoW5edFjehOOG">
+      <div class="toolbar" data-page-node-id="dI05EqD75MlVaigKFfocdo">
+        <span id="hlBookName" style="font-weight:600;color:var(--accent)" data-page-node-id="M4urPvSkyfbloY2m2YGfbo"></span>
+        <input type="text" id="hlKw" placeholder="搜索划线内容…" data-page-node-id="hPQPvdUpLG6N1ALPcG409B" />
+        <button class="btn-line" id="hlSearch" data-page-node-id="gAtzISeaECRSE4YTEKRMaX">查看</button>
+        <span class="grow" data-page-node-id="DhmhuEurcmkVhmCJFYnGrg"></span>
+        <button class="btn-primary" id="hlClear" style="display:none;background:var(--accent-light);color:var(--accent)" data-page-node-id="iPoXjceF8DTIepcuV3vweQ">返回书库</button>
+        <span id="hlCount" style="color:var(--muted);font-size:13px;" data-page-node-id="9sdsAyfLXJPEpseqTsVu3n"></span>
       </div>
-      <div id="hlBookHead"></div>
-      <div id="hlList"></div>
-      <div style="text-align:center;margin-top:8px;">
-        <button class="btn-primary" id="hlMore" style="display:none;background:var(--accent-light);color:var(--accent)">加载更多</button>
+      <div id="hlBookHead" data-page-node-id="phFefwqleGA5lQdQZZHiNl"></div>
+      <div id="hlList" data-page-node-id="tLTZb1u1BN7Z1FY1liEeeJ"></div>
+      <div style="text-align:center;margin-top:8px;" data-page-node-id="EHY5fH6MtRwT4hKuDMrqFG">
+        <button class="btn-primary" id="hlMore" style="display:none;background:var(--accent-light);color:var(--accent)" data-page-node-id="2bKqhXPYa5mGkOpirzCz8l">加载更多</button>
       </div>
     </div>
   </section>
 
   <!-- ============ 想法 ============ -->
-  <section class="panel" id="panel-thoughts">
-    <div class="card">
-      <h2 style="margin-bottom:4px;">书库（点击书查看全部想法）</h2>
-      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;">搜索书名或作者，点击任意一本书即可查看它的全部想法（按阅读顺序排列，不用管日期）；选「全部书籍」可按关键词搜所有想法</div>
-      <div class="toolbar">
-        <input type="text" id="thBookKw" placeholder="搜索书名 / 作者…" class="grow" />
-        <span id="thBookCount" style="color:var(--muted);font-size:13px;"></span>
+  <section class="panel" id="panel-thoughts" data-page-node-id="pfifRthypZ1YTKdJCsD9lt">
+    <div class="card" data-page-node-id="TzjWE9csT6Axi4NsvKNGMY">
+      <h2 style="margin-bottom:4px;" data-page-node-id="OxB0RhT9DNQJL89qRwe4Iq">书库（点击书查看全部想法）</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;" data-page-node-id="l32wBeIFuCyuXm7DfboC7n">搜索书名或作者，点击任意一本书即可查看它的全部想法（按阅读顺序排列，不用管日期）；选「全部书籍」可按关键词搜所有想法</div>
+      <div class="toolbar" data-page-node-id="Vw4irJshRgYiOXFdzyj3Uq">
+        <input type="text" id="thBookKw" placeholder="搜索书名 / 作者…" class="grow" data-page-node-id="zzEZyRjecLgF7eSSBGvWkl" />
+        <span id="thBookCount" style="color:var(--muted);font-size:13px;" data-page-node-id="jJ1ZW06bbBX6afAGtbRWk2"></span>
       </div>
-      <div class="lib-grid" id="thBookGrid"></div>
-      <div id="thExpandWrap" style="text-align:center;margin-top:12px;"></div>
+      <div class="lib-grid" id="thBookGrid" data-page-node-id="izf942eWWvgOaZeVLGO5lU"></div>
+      <div id="thExpandWrap" style="text-align:center;margin-top:12px;" data-page-node-id="FxVVuz6gMNYZCd3dy2s6BD"></div>
     </div>
-    <div class="card">
-      <div class="toolbar">
-        <span id="thBookName" style="font-weight:600;color:var(--accent)"></span>
-        <input type="text" id="thKw" placeholder="搜索想法 / 原文…" />
-        <button class="btn-line" id="thSearch">查看</button>
-        <span class="grow"></span>
-        <button class="btn-primary" id="thClear" style="display:none;background:var(--accent-light);color:var(--accent)">返回书库</button>
-        <span id="thCount" style="color:var(--muted);font-size:13px;"></span>
+    <div class="card" data-page-node-id="UikOkiizW5zmHW8trlcDB3">
+      <div class="toolbar" data-page-node-id="vPYZGgiOwzdFa3GvngEksF">
+        <span id="thBookName" style="font-weight:600;color:var(--accent)" data-page-node-id="xa4MU1kJn8HOVgzXq8GS97"></span>
+        <input type="text" id="thKw" placeholder="搜索想法 / 原文…" data-page-node-id="u3Nogtu1hAWTtV9IQkoPNe" />
+        <button class="btn-line" id="thSearch" data-page-node-id="knJgCCz4aY6J3S2c90fDaN">查看</button>
+        <span class="grow" data-page-node-id="qCJHSM1eCLxOxFoXom88pJ"></span>
+        <button class="btn-primary" id="thClear" style="display:none;background:var(--accent-light);color:var(--accent)" data-page-node-id="XsQjp7a67I5bJdIzDiJ45A">返回书库</button>
+        <span id="thCount" style="color:var(--muted);font-size:13px;" data-page-node-id="sDAHWvyUGbP1BZH5H1WFtQ"></span>
       </div>
-      <div id="thBookHead"></div>
-      <div id="thList"></div>
-      <div style="text-align:center;margin-top:8px;">
-        <button class="btn-primary" id="thMore" style="display:none;background:var(--accent-light);color:var(--accent)">加载更多</button>
+      <div id="thBookHead" data-page-node-id="3vG94kq6Jw1FuFCqrAY0PJ"></div>
+      <div id="thList" data-page-node-id="dzE92DIjKzlB8lxF4ghEtH"></div>
+      <div style="text-align:center;margin-top:8px;" data-page-node-id="mBwxeTdHZ7753upJQAXFXV">
+        <button class="btn-primary" id="thMore" style="display:none;background:var(--accent-light);color:var(--accent)" data-page-node-id="NnweKfyRlP3mFn2DEfqW5m">加载更多</button>
       </div>
     </div>
   </section>
 
   <!-- ============ AI 分析 ============ -->
-  <section class="panel" id="panel-analysis">
-    <div class="card">
-      <h2 style="margin-bottom:4px;">AI 阅读复盘</h2>
-      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:14px;">基于你这段时间在微信读书的划线 + 想法，由大模型生成：一句话总览 · 核心主题与关键词 · 思考亮点 · 与你对话（AI 的视角与建议）· 给你的建议。报告按周期生成并缓存，下次直接看，省 token。</div>
-      <div class="toolbar ana-toolbar">
-        <div class="seg" id="anaTypeSeg">
-          <button data-type="week">周</button>
-          <button data-type="month" class="active">月</button>
-          <button data-type="quarter">季</button>
-          <button data-type="year">年</button>
+  <section class="panel" id="panel-analysis" data-page-node-id="acOxynvdFHoG3QRbEzza4J">
+    <div class="card" data-page-node-id="LUmmkfEtRtBYzVgDrDzdQ5">
+      <h2 style="margin-bottom:4px;" data-page-node-id="kuiyYsriFtmVl4IhRe6p67">AI 阅读复盘</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:14px;" data-page-node-id="OAhuYCQ08pUXJhDmEUTQHj">基于你这段时间在微信读书的划线 + 想法，由大模型生成：一句话总览 · 核心主题与关键词 · 思考亮点 · 与你对话（AI 的视角与建议）· 给你的建议。报告按周期生成并缓存，下次直接看，省 token。</div>
+      <div class="toolbar ana-toolbar" data-page-node-id="sfAunXgGbcjBHciKjP52CG">
+        <div class="seg" id="anaTypeSeg" data-page-node-id="SbYbA3bap6yG9bHC9POhoy">
+          <button data-type="week" data-page-node-id="7XjgFihreVLnvuMaFO12j6">周</button>
+          <button data-type="month" class="active" data-page-node-id="5elJMmGMwIQ3ir9kMKhvML">月</button>
+          <button data-type="quarter" data-page-node-id="5fBZZANoeQ0FkAASFJTqE1">季</button>
+          <button data-type="year" data-page-node-id="wy8EghV33T5YuKygGqaKDf">年</button>
         </div>
-        <select id="anaPeriod"></select>
-        <button class="btn-line" id="anaGen">生成报告</button>
-        <span class="grow"></span>
-        <span id="anaMeta" style="color:var(--muted);font-size:13px;"></span>
+        <select id="anaPeriod" data-page-node-id="Wf2RfaCWpGh32c5S0IvXYo"></select>
+        <button class="btn-line" id="anaGen" data-page-node-id="No3vGw5VDFCmiTKprSkNO5">生成报告</button>
+        <span class="grow" data-page-node-id="knLeeWadcFEQlcW8LN9xbY"></span>
+        <span id="anaMeta" style="color:var(--muted);font-size:13px;" data-page-node-id="8s8BNoqxHDmv2oxcI2tSsy"></span>
       </div>
-      <div id="anaReport" class="md"><div class="empty">选择周期后，点「生成报告」让 AI 帮你写～</div></div>
+      <div id="anaReport" class="md" data-page-node-id="fZNN50Az1cgTfFtOd9A5hz"><div class="empty" data-page-node-id="Rr0YcDwaDL2ESuWhCllFpU">选择周期后，点「生成报告」让 AI 帮你写～</div></div>
+      <div class="bookrev-wrap" style="margin-top:22px;border-top:1px dashed var(--border);padding-top:18px;" data-page-node-id="MCO25PCEFFU3vIVDYTaZ9v">
+        <h3 style="margin:0 0 6px;" data-page-node-id="v346yqarmWAH5ErFffxwea">📖 单本书 AI 复盘 <span style="font-size:12px;color:var(--muted);font-weight:normal;" data-page-node-id="9d5cTozoD98hqyRZoRjQNo">（仅「已读完」的书）</span></h3>
+        <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;" data-page-node-id="v5yPwy2rnZFYZuBvQXPEwG">输入书名搜索你「读完」且做过划线/想法的书，点「生成复盘」让 AI 结合你的真实笔记生成专属复盘（一句话总览 · 核心主题 · 思考亮点 · 与你对话 · 给你的建议）。结果与周期报告分开缓存。</div>
+        <div class="toolbar" style="position:relative;" data-page-node-id="lphDhmEgQFF5PEhp4N3QDT">
+          <input id="bookRevSearch" type="text" placeholder="输入书名搜索（仅显示已读完的书）…" autocomplete="off" data-page-node-id="iRjpbLqGfgZOpdkDHD8A6E" />
+          <button class="btn-line" id="bookRevGen" data-page-node-id="5H6YHUCHEB7erivLjl15LB">生成复盘</button>
+          <button class="btn-line" id="bookRevAll" style="background:#fff;color:var(--accent);border:1px solid var(--accent);" data-page-node-id="D5p9mxp2AAYJw45RJSkb9e">一键生成所有读完书</button>
+          <span class="grow" data-page-node-id="Wvd03aKZ3M1b90UFIA9FsZ"></span>
+          <span id="bookRevMeta" style="color:var(--muted);font-size:13px;" data-page-node-id="BVuPDwAxcbB8hpL0AbqWAw"></span>
+          <div id="bookRevSuggest" style="display:none;position:absolute;top:100%;left:0;right:auto;min-width:280px;max-width:520px;margin-top:4px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50;max-height:260px;overflow:auto;" data-page-node-id="BGfezlsL3YlDGMg9B3D3l2"></div>
+        </div>
+        <div id="bookRevAllStatus" class="sub" style="color:var(--muted);font-size:12px;margin:6px 0 0;display:none;" data-page-node-id="g0gPKSbZzFZUCWG5XfUyfp"></div>
+        <div id="bookRevReport" class="md" data-page-node-id="zfMqPhK52LfWxHVv1jy74x"><div class="empty" data-page-node-id="XAwIPsNqhqAHOeRVE8GoEM">搜索一本书，点「生成复盘」～</div></div>
+      </div>
     </div>
   </section>
 
   <!-- ============ 书架 ============ -->
-  <section class="panel" id="panel-shelf">
-    <div class="card">
-      <h2>内容喜好（按累计阅读时长）</h2>
-      <div class="pref-tags" id="prefTags"></div>
-      <div class="pref-bars" id="prefBars"></div>
+  <section class="panel" id="panel-shelf" data-page-node-id="sdiq62mD2WZIBlNM4hNkDb">
+    <div class="card" data-page-node-id="wURf6tO4bBaMchN4yNrzu3">
+      <h2 data-page-node-id="ICLIFY3SE8UE2gz4oYO00E">内容喜好（按累计阅读时长）</h2>
+      <div class="pref-tags" id="prefTags" data-page-node-id="ieTFiKXTkNYgeK0fWxF4Jm"></div>
+      <div class="pref-bars" id="prefBars" data-page-node-id="euJVTPQiJxc4RboJgQPaFL"></div>
     </div>
-    <div class="card">
-      <div class="toolbar">
-        <input type="text" id="shelfKw" placeholder="搜索书名 / 作者…" />
-        <div class="seg" id="statusSeg">
-          <button data-status="all">全部</button>
-          <button data-status="reading" class="active">在读</button>
-          <button data-status="finished">已读完</button>
-          <button data-status="unread">想读</button>
+    <div class="card" data-page-node-id="DqsX0yMP0HApfkBlFBmO9w">
+      <div class="toolbar" data-page-node-id="raqWjQ4QVl8Z702rcD93fg">
+        <input type="text" id="shelfKw" placeholder="搜索书名 / 作者…" data-page-node-id="IyVBBxFO5X0GAcREODASnF" />
+        <div class="seg" id="statusSeg" data-page-node-id="vjaGGAmXjj5r0SfS6U2Y79">
+          <button data-status="all" data-page-node-id="frWPbVPSzq0WdSR7TIrliP">全部</button>
+          <button data-status="reading" class="active" data-page-node-id="w9qzT8TRswJBtjIhgfM6Tk">在读</button>
+          <button data-status="finished" data-page-node-id="nbvuWWY2UtRs8BBW3Mb62k">已读完</button>
+          <button data-status="unread" data-page-node-id="4LoesvazoIOAH2JFExZmKU">想读</button>
         </div>
-        <div class="seg" id="sortSeg" title="排序方式（默认按分类分组；进度/时长改为整体排序）">
-          <button data-sort="default" class="active">默认</button>
-          <button data-sort="progress">进度</button>
-          <button data-sort="readtime">时长</button>
+        <div class="seg" id="sortSeg" title="排序方式（默认按分类分组；进度/时长改为整体排序）" data-page-node-id="sseHaA6QRSfdz2RJWPkTlm">
+          <button data-sort="default" class="active" data-page-node-id="nZI9OeY0YimkTD5KJUuawm">默认</button>
+          <button data-sort="progress" data-page-node-id="5t27nSrpw1YCJmdqxa7E0y">进度</button>
+          <button data-sort="readtime" data-page-node-id="5nFdDFtS7RctNGCLWLbTf0">时长</button>
         </div>
-        <span class="grow"></span>
-        <span id="shelfCount" style="color:var(--muted);font-size:13px;"></span>
+        <span class="grow" data-page-node-id="Xl1ZbD1mTJ0dlhZdyJM4z7"></span>
+        <span id="shelfCount" style="color:var(--muted);font-size:13px;" data-page-node-id="KOQ8Db2bkXlHyQjkE5gvCU"></span>
       </div>
-      <div id="shelfFolders"></div>
+      <div id="shelfFolders" data-page-node-id="FyC20LFnTetCusfPG2ErH8"></div>
     </div>
   </section>
   <!-- ============ 阅读洞察 ============ -->
-  <section class="panel" id="panel-insights">
-    <div class="card">
-      <h2 style="margin-bottom:4px;">阅读洞察</h2>
-      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;">以下数据来自微信读书 Skills 网关（apikey），实时拉取、不存本地；需后端已配置 WEREAD_API_KEY。热门划线 / 公开点评 / 相似推荐需先选择一本书。</div>
-      <div class="toolbar">
-        <div class="seg" id="insTabSeg">
-          <button data-ins="recommend" class="active">为你推荐</button>
-          <button data-ins="best">热门划线</button>
-          <button data-ins="reviews">公开点评</button>
-          <button data-ins="similar">相似推荐</button>
-          <button data-ins="rank">阅读排行与偏好</button>
+  <section class="panel" id="panel-insights" data-page-node-id="MlHUrUYE5zImKoweXgWIbP">
+    <div class="card" data-page-node-id="zxdiDCzRLMJSHZmzsLRzyy">
+      <h2 style="margin-bottom:4px;" data-page-node-id="nhb7fuxTzDAyweJF2VU5SV">阅读洞察</h2>
+      <div class="sub" style="color:var(--muted);font-size:12px;margin-bottom:12px;" data-page-node-id="Maq3SbR2lxVFTIGAE5M53W">以下数据来自微信读书 Skills 网关（apikey），实时拉取、不存本地；需后端已配置 WEREAD_API_KEY。热门划线 / 公开点评 / 相似推荐需先选择一本书。</div>
+      <div class="toolbar" data-page-node-id="fDWUgHUOziToPnzLsCq35t">
+        <div class="seg" id="insTabSeg" data-page-node-id="qfiAcEuW4do51dDX7KqBo1">
+          <button data-ins="recommend" class="active" data-page-node-id="ZyXn2gvZTJxPnIaXzbPO6X">为你推荐</button>
+          <button data-ins="best" data-page-node-id="P5WXCHmtGGctMAN71uQEfy">热门划线</button>
+          <button data-ins="reviews" data-page-node-id="CDUpwfqkkrn883uqVUTt7f">公开点评</button>
+          <button data-ins="similar" data-page-node-id="uJYwsB728svFN6MdnEzq9n">相似推荐</button>
+          <button data-ins="rank" data-page-node-id="W3jUN1gYLvPLIIUMZi1s11">阅读排行与偏好</button>
         </div>
-        <select id="insBook" title="选择书籍（热门划线/点评/相似推荐需要）"></select>
-        <span class="grow"></span>
-        <span id="insStatus" style="color:var(--muted);font-size:13px;"></span>
+        <select id="insBook" title="选择书籍（热门划线/点评/相似推荐需要）" data-page-node-id="qntpNNZ7ACkeATwkfmUxZE"></select>
+        <span class="grow" data-page-node-id="4EfGNsVdvJQ95CZjWbINXQ"></span>
+        <span id="insStatus" style="color:var(--muted);font-size:13px;" data-page-node-id="Dn4ltNsaV8ge5UuQjqF308"></span>
       </div>
-      <div id="insBody"></div>
+      <div id="insBody" data-page-node-id="h2VLqAi4JqytpkGfSEySS5"></div>
     </div>
   </section>
 
 </div>
 
-<div class="tooltip" id="tooltip"></div>
+<div class="tooltip" id="tooltip" data-page-node-id="9huNnF2vjCb0w2MppMe53M"></div>
 
 <script>
 // ---------- API base ----------
 const API = (location.protocol === 'file:')
   ? 'http://127.0.0.1:8000'
   : location.origin;
-const api = async (p) => {
+const api = async (p, opt) => {
   // 优先请求 /api 前缀路径；若该路由返回 404（老后端/路由漂移），回退到裸路径。
   // 同时兼容网络抖动：裸路径也失败才抛出最终错误。
+  // opt 必须透传给 fetch，否则 {method:'POST'} 会被丢掉、写接口被发成 GET。
+  // 写操作不重试裸路径：避免同一个写请求发出两次。
+  const isWrite = !!(opt && opt.method && String(opt.method).toUpperCase() !== 'GET');
   let lastErr;
-  for (const base of ['/api' + p, p]) {
+  for (const base of isWrite ? ['/api' + p] : ['/api' + p, p]) {
     try {
-      const r = await fetch(API + base);
+      const r = await fetch(API + base, opt);
       if (r.ok) return await r.json();
       if (r.status !== 404) throw new Error('HTTP ' + r.status);
       lastErr = new Error('HTTP 404');
@@ -496,6 +585,31 @@ const api = async (p) => {
 // ---------- helpers ----------
 const $ = (s) => document.querySelector(s);
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// ---- 状态渲染工具：骨架屏 / 空状态 / 错误状态 ----
+function skeletonCards(n) {
+  let s = '';
+  for (let i = 0; i < n; i++) s += `<div class="stat-skel"><div class="skel skel-ic"></div><div class="skel skel-num"></div><div class="skel skel-lbl"></div></div>`;
+  return `<div class="stats-grid">${s}</div>`;
+}
+function skeletonRows(n, withCover) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    s += `<div class="skel-row">${withCover ? '<div class="skel skel-cover"></div>' : ''}<div class="skel-lines"><div class="skel"></div><div class="skel w60"></div></div></div>`;
+  }
+  return `<div class="card" style="padding:4px 20px;">${s}</div>`;
+}
+function skeletonGrid(n) {
+  let s = '';
+  for (let i = 0; i < n; i++) s += `<div class="skel skel-cover" style="height:150px"></div>`;
+  return `<div class="skel-grid">${s}</div>`;
+}
+function emptyState(title, sub, icon) {
+  icon = icon || '📖';
+  return `<div class="state-empty"><div class="se-icon">${icon}</div><div class="se-title">${esc(title)}</div>${sub ? `<div class="se-sub">${esc(sub)}</div>` : ''}</div>`;
+}
+function errorState(msg) {
+  return `<div class="state-error"><div class="se-title">加载失败</div><div>${esc(msg || '请稍后重试')}</div></div>`;
+}
 function fmtDur(sec) {
   sec = sec || 0;
   const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60);
@@ -624,7 +738,7 @@ async function loadHlLibrary(kw) {
     renderLibExpand('#hlExpandWrap', '#hlExpandBtn', hlExpanded, items.length, () => {
       hlExpanded = !hlExpanded; loadHlLibrary($('#hlBookKw').value.trim());
     }, kw);
-  } catch (e) { $('#hlBookGrid').innerHTML = '<div class="empty">书库加载失败</div>'; }
+  } catch (e) { $('#hlBookGrid').innerHTML = errorState('书库加载失败'); }
   bindLib('#hlBookGrid', selectHlBook);
 }
 
@@ -647,7 +761,7 @@ async function loadThLibrary(kw) {
     renderLibExpand('#thExpandWrap', '#thExpandBtn', thExpanded, items.length, () => {
       thExpanded = !thExpanded; loadThLibrary($('#thBookKw').value.trim());
     }, kw);
-  } catch (e) { $('#thBookGrid').innerHTML = '<div class="empty">书库加载失败</div>'; }
+  } catch (e) { $('#thBookGrid').innerHTML = errorState('书库加载失败'); }
   bindLib('#thBookGrid', selectThBook);
 }
 
@@ -700,14 +814,18 @@ function renderTrend(year) {
   let bars = '';
   months.forEach((t,i) => {
     const n = t.activity;
-    const h = (n/max)*(H-pad-20);
+    const h = n ? (n/max)*(H-pad-20) : 2;
     const x = pad + i*bw + 4, y = H-pad-h;
-    bars += `<rect x="${x}" y="${y}" width="${bw-8}" height="${h}" rx="3" fill="var(--accent)"></rect>`;
+    const fill = n ? 'url(#gTrend)' : 'var(--l0)';
+    bars += `<rect x="${x}" y="${y}" width="${bw-8}" height="${h}" rx="3" fill="${fill}"></rect>`;
     bars += `<text x="${x+(bw-8)/2}" y="${H-pad+14}" text-anchor="middle" class="month-label">${i+1}</text>`;
     if (h > 12) bars += `<text x="${x+(bw-8)/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--muted)">${n}</text>`;
   });
   $('#trendChart').innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="height:auto;display:block">${bars}</svg>`;
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="height:auto;display:block">` +
+    `<defs><linearGradient id="gTrend" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#2563eb"/>` +
+    `</linearGradient></defs>${bars}</svg>`;
 }
 $('#trendYear').addEventListener('change', e => renderTrend(Number(e.target.value)));
 
@@ -748,6 +866,8 @@ function bookHeadHtml(b) {
 
 // ---------- overview ----------
 async function loadOverview() {
+  $('#statCards').innerHTML = skeletonCards(5);
+  $('#trendChart').innerHTML = '<div class="skel skel-heat"></div>';
   try {
     const s = await api('/stats/overview');
     gStats = s;
@@ -769,7 +889,7 @@ async function loadOverview() {
     // top books (cover grid)
     lastTopBooks = (s.top_books_by_highlights||[]);
     renderTopBooks();
-  } catch(e) { $('#statCards').innerHTML = '<div class="empty">概览加载失败：' + esc(e.message) + '</div>'; }
+  } catch(e) { $('#statCards').innerHTML = errorState(e.message); }
 }
 
 // ---------- calendar heatmap ----------
@@ -777,9 +897,10 @@ let curYear = new Date().getFullYear();
 const tooltip = $('#tooltip');
 async function loadCalendar(year) {
   $('#yearLabel').textContent = year;
+  $('#heatmap').innerHTML = '<div class="skel skel-heat"></div>';
   let data = {};
   try { const d = await api('/calendar/' + year); d.days.forEach(x => data[x.date] = x); }
-  catch(e) { $('#heatmap').innerHTML = '<div class="empty">日历加载失败</div>'; return; }
+  catch(e) { $('#heatmap').innerHTML = errorState('日历加载失败'); return; }
 
   const jan1 = new Date(year, 0, 1);
   const firstDow = (jan1.getDay() + 6) % 7; // Mon=0
@@ -842,7 +963,7 @@ async function loadCalendar(year) {
 }
 async function loadDay(ds) {
   const box = $('#dayDetail');
-  box.innerHTML = '<div class="loading">加载当日详情…</div>';
+  box.innerHTML = skeletonRows(3, true);
   try {
     const d = await api('/calendar/day/' + ds);
     let html = `<h3>${ds} 当日阅读</h3>`;
@@ -869,9 +990,9 @@ async function loadDay(ds) {
         `<div class="content">${esc(t.content)}</div></div>`).join('');
     }
     if (!d.books.length && !d.highlights.length && !d.thoughts.length)
-      html += '<div class="empty">这一天没有阅读记录</div>';
+      html += emptyState('这一天没有阅读记录', '去读几页，留下点痕迹');
     box.innerHTML = html;
-  } catch(e) { box.innerHTML = '<div class="empty">当日详情加载失败</div>'; }
+  } catch(e) { box.innerHTML = errorState('当日详情加载失败'); }
 }
 $('#prevYear').onclick = () => { curYear--; loadCalendar(curYear); };
 $('#nextYear').onclick = () => { curYear++; loadCalendar(curYear); };
@@ -883,7 +1004,7 @@ async function loadHighlights() {
   const bk = hlSelectedBook;
   const kw = $('#hlKw').value.trim();
   $('#hlBookHead').innerHTML = '';
-  $('#hlList').innerHTML = '<div class="loading">加载中…</div>';
+  $('#hlList').innerHTML = skeletonRows(6, true);
   try {
     if (bk) {
       const d = await api('/books/' + encodeURIComponent(bk));
@@ -903,7 +1024,7 @@ async function loadHighlights() {
       hlSkip = 0;
       await loadHighlightsGlobal(kw);
     }
-  } catch(e) { $('#hlList').innerHTML = '<div class="empty">加载失败：' + esc(e.message) + '</div>'; }
+  } catch(e) { $('#hlList').innerHTML = errorState(e.message); }
 }
 // 不限书：关键词 + 分页
 async function loadHighlightsGlobal(kw) {
@@ -916,7 +1037,7 @@ async function loadHighlightsGlobal(kw) {
     (h.chapter_title?`<span>${esc(h.chapter_title)}</span>`:'') + `</div>` +
     `<div class="content">${esc(h.mark_text)}</div></div>`).join('');
   $('#hlList').innerHTML = (hlSkip === 0 ? '' : $('#hlList').innerHTML) +
-    (list || (hlSkip === 0 ? '<div class="empty">没有匹配的划线</div>' : ''));
+    (list || (hlSkip === 0 ? emptyState('没有匹配的划线', '换个关键词或书籍试试') : ''));
   hlSkip += d.items.length;
   $('#hlMore').style.display = hlSkip < d.total ? 'inline-block' : 'none';
 }
@@ -939,7 +1060,7 @@ async function loadThoughts() {
   const bk = thSelectedBook;
   const kw = $('#thKw').value.trim();
   $('#thBookHead').innerHTML = '';
-  $('#thList').innerHTML = '<div class="loading">加载中…</div>';
+  $('#thList').innerHTML = skeletonRows(6, true);
   try {
     if (bk) {
       const d = await api('/books/' + encodeURIComponent(bk));
@@ -960,7 +1081,7 @@ async function loadThoughts() {
       thSkip = 0;
       await loadThoughtsGlobal(kw);
     }
-  } catch(e) { $('#thList').innerHTML = '<div class="empty">加载失败：' + esc(e.message) + '</div>'; }
+  } catch(e) { $('#thList').innerHTML = errorState(e.message); }
 }
 async function loadThoughtsGlobal(kw) {
   const p = new URLSearchParams();
@@ -973,7 +1094,7 @@ async function loadThoughtsGlobal(kw) {
     (t.quote?`<div class="quote">${esc(t.quote)}</div>`:'') +
     `<div class="content">${esc(t.content)}</div></div>`).join('');
   $('#thList').innerHTML = (thSkip === 0 ? '' : $('#thList').innerHTML) +
-    (list || (thSkip === 0 ? '<div class="empty">没有匹配的想法</div>' : ''));
+    (list || (thSkip === 0 ? emptyState('没有匹配的想法', '换个关键词或书籍试试') : ''));
   thSkip += d.items.length;
   $('#thMore').style.display = thSkip < d.total ? 'inline-block' : 'none';
 }
@@ -1000,13 +1121,14 @@ const SHELF_TOP = 5;               // 分类默认展示 top N（按最近阅读
 const STATUS_LABEL = { unread: '想读', reading: '在读', finished: '读完' };
 
 async function loadShelf() {
+  $('#shelfFolders').innerHTML = '<div class="skel skel-heat"></div>';
   try {
     const d = await api('/shelf');
     shelfData = d;
     renderPref(d.summary);
     renderShelf();
   } catch(e) {
-    $('#shelfFolders').innerHTML = '<div class="empty">书架加载失败：' + esc(e.message) + '</div>';
+    $('#shelfFolders').innerHTML = errorState(e.message);
   }
 }
 
@@ -1157,7 +1279,65 @@ function renderMarkdown(md) {
   flush();
   return html;
 }
-function renderReportSections(md) {
+function _splitSents(text) {
+  return (text.match(/[^。！？.!?]+[。！？.!?]?/g) || []).map(s => s.trim()).filter(Boolean);
+}
+function renderOverviewSection(title, body, stats) {
+  const text = body.replace(/^#{1,6}\s+/gm, '').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+  const meta = stats ? `${stats.thoughts||0} 条想法 · ${stats.highlights||0} 条划线` : '';
+  return `<div class="ana-quote"><div class="ana-quote-title">${title}</div>` +
+    `<div class="ana-quote-body">${esc(text)}</div>` +
+    (meta ? `<div class="ana-quote-meta">${esc(meta)}</div>` : '') + `</div>`;
+}
+function renderThemesSection(title, body) {
+  const lines = body.split('\n').map(l => l.trim()).filter(Boolean);
+  const tags = [];
+  const themeRows = [];
+  for (const line of lines) {
+    if (/[：:]/.test(line)) {
+      const m = line.replace(/^[-*\d.\s]+/, '').split(/[：:]/);
+      let name = m[0].trim();
+      const bm = name.match(/\*\*([^*]+)\*\*/);
+      if (bm) name = bm[1];
+      themeRows.push({ name: name, desc: m.slice(1).join(':').replace(/\*\*/g, '').trim() });
+    } else {
+      (line.match(/\*\*([^*]+)\*\*/g) || []).forEach(b => {
+        const t = b.replace(/\*\*/g, '').trim();
+        if (t && !tags.includes(t)) tags.push(t);
+      });
+    }
+  }
+  const themes = themeRows.length
+    ? `<div class="ana-themes">` + themeRows.map(r =>
+        `<div class="ana-theme"><span class="ana-theme-name">${esc(r.name)}</span><span class="ana-theme-desc">${esc(r.desc)}</span></div>`
+      ).join('') + `</div>` : '';
+  const tagHtml = tags.length
+    ? `<div class="ana-tags">` + tags.map(t => `<span class="ana-tag">${esc(t)}</span>`).join('') + `</div>` : '';
+  return `<div class="ana-section"><h2>${title}</h2>${themes}${tagHtml}</div>`;
+}
+function renderHighlightsSection(title, body) {
+  const rawItems = [];
+  let cur = '';
+  for (const raw of body.split('\n')) {
+    const line = raw.trim();
+    if (!line) { if (cur) { rawItems.push(cur); cur = ''; } continue; }
+    const m = line.match(/^[-*\d.]+\s+(.*)$/);
+    cur += (m ? m[1] : line) + '\n';
+  }
+  if (cur) rawItems.push(cur);
+  const cards = rawItems.map((it, i) => {
+    const clean = it.replace(/\*\*/g, '').replace(/^[-*\d.\s]+/, '').trim();
+    const sents = _splitSents(clean);
+    const quote = sents.filter(s => /《.+》/.test(s)).join('');
+    const comment = sents.filter(s => !/《.+》/.test(s)).join('');
+    return `<div class="ana-hl"><span class="ana-hl-num">${i+1}</span><div class="ana-hl-body">` +
+      (quote ? `<div class="ana-hl-quote">${esc(quote)}</div>` : '') +
+      (comment ? `<div class="ana-hl-cmt">${esc(comment)}</div>` : '') +
+      `</div></div>`;
+  }).join('');
+  return `<div class="ana-section"><h2>${title}</h2><div class="ana-hl-list">${cards}</div></div>`;
+}
+function renderReportSections(md, stats) {
   if (!md) return '';
   const lines = md.split('\n');
   const sections = [];
@@ -1180,15 +1360,19 @@ function renderReportSections(md) {
   }
   if (sections.length <= 1) return renderMarkdown(md); // fallback: not sectioned
   return sections.map(s => {
-    const body = renderMarkdown(s.body.join('\n').trim());
-    const head = s.title ? `<h2>${s.title}</h2>` : '';
-    return `<div class="ana-section">${head}${body}</div>`;
+    const rawTitle = s.title.replace(/<[^>]+>/g, '');
+    const bodyMd = s.body.join('\n').trim();
+    if (rawTitle.includes('一句话总览')) return renderOverviewSection(s.title, bodyMd, stats);
+    if (rawTitle.includes('核心主题')) return renderThemesSection(s.title, bodyMd);
+    if (rawTitle.includes('思考亮点')) return renderHighlightsSection(s.title, bodyMd);
+    const body = renderMarkdown(bodyMd);
+    return `<div class="ana-section">${s.title ? `<h2>${s.title}</h2>` : ''}${body}</div>`;
   }).join('');
 }
 function renderReport(d) {
   const s = d.stats || {};
   $('#anaMeta').textContent = `模型 ${d.model || ''} · 想法 ${s.thoughts||0} · 划线 ${s.highlights||0} · 生成于 ${fmtDate((d.created_at||0)*1000)}`;
-  $('#anaReport').innerHTML = renderReportSections(d.content || '');
+  $('#anaReport').innerHTML = renderReportSections(d.content || '', d.stats);
 }
 async function loadAnaPeriods() {
   try {
@@ -1261,6 +1445,151 @@ $('#anaGen').onclick = async () => {
     startPoll(); // 202 generating → 轮询
   } catch (e) { $('#anaReport').innerHTML = '<div class="empty">生成失败：' + esc(e.message) + '</div>'; btn.disabled = false; btn.textContent = '生成报告'; }
 };
+
+// ---------- 单本书复盘（仅已读完 + 书名搜索） ----------
+let bookRevPollTimer = null;
+let bookRevBooks = [];        // 已读完且有笔记的书
+let bookRevSelected = null;   // { book_id, title }
+
+async function loadBookRevBooks() {
+  try {
+    const d = await api('/analysis/book-review-books');
+    bookRevBooks = (d.books || []).filter(b => (b.highlights || 0) + (b.thoughts || 0) > 0);
+    renderBookRevSuggest($('#bookRevSearch').value);
+  } catch (e) { /* 非必需 */ }
+}
+function renderBookRevSuggest(q) {
+  const box = $('#bookRevSuggest');
+  const kw = (q || '').trim().toLowerCase();
+  const list = kw
+    ? bookRevBooks.filter(b => (b.title || '').toLowerCase().includes(kw) || (b.author || '').toLowerCase().includes(kw))
+    : bookRevBooks.slice(0, 12);
+  if (!list.length) { box.style.display = 'none'; return; }
+  box.innerHTML = list.map(b =>
+    `<div class="suggest-item" data-id="${esc(b.book_id)}" data-title="${esc(b.title)}" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center;">
+       <span style="font-weight:500;">${esc(b.title)}${b.author ? ' · ' + esc(b.author) : ''}</span>
+       <span style="color:var(--muted);font-size:11px;white-space:nowrap;">${b.highlights}划 ${b.thoughts}想${b.has_review ? ' · 已复盘' : ''}</span>
+     </div>`).join('');
+  box.style.display = 'block';
+}
+function selectBookRev(id, title) {
+  bookRevSelected = { book_id: id, title };
+  $('#bookRevSearch').value = title;
+  $('#bookRevSuggest').style.display = 'none';
+  tryLoadBookReview(id);
+}
+function renderBookReview(d) {
+  const s = d.stats || {};
+  $('#bookRevMeta').textContent = `模型 ${d.model || ''} · 想法 ${s.thoughts || 0} · 划线 ${s.highlights || 0} · 生成于 ${fmtDate((d.created_at || 0) * 1000)}`;
+  $('#bookRevReport').innerHTML = renderReportSections(d.content || '', d.stats);
+}
+async function tryLoadBookReview(bookId) {
+  if (!bookId) return;
+  try {
+    const d = await api('/analysis/book-review?book_id=' + encodeURIComponent(bookId));
+    if (d.content) { renderBookReview(d); return; }
+    if (d.status === 'generating') { startBookRevPoll(); return; }
+    if (d.status === 'failed') { $('#bookRevReport').innerHTML = '<div class="empty">上次生成失败：' + esc(d.error || '') + '，请点「生成复盘」重试。</div>'; return; }
+    $('#bookRevReport').innerHTML = '<div class="empty">该书复盘尚未生成，点「生成复盘」～</div>';
+  } catch (e) {
+    if (e.message.includes('404')) $('#bookRevReport').innerHTML = '<div class="empty">该书复盘尚未生成，点「生成复盘」～</div>';
+    else $('#bookRevReport').innerHTML = '<div class="empty">加载失败：' + esc(e.message) + '</div>';
+  }
+}
+function startBookRevPoll() {
+  if (bookRevPollTimer) clearInterval(bookRevPollTimer);
+  const btn = $('#bookRevGen');
+  if (btn) { btn.disabled = true; btn.textContent = '生成中…'; }
+  let ticks = 0;
+  const bookId = bookRevSelected ? bookRevSelected.book_id : null;
+  bookRevPollTimer = setInterval(async () => {
+    ticks++;
+    if (!bookId) { clearInterval(bookRevPollTimer); bookRevPollTimer = null; return; }
+    try {
+      const d = await api('/analysis/book-review?book_id=' + encodeURIComponent(bookId));
+      if (d.content) {
+        clearInterval(bookRevPollTimer); bookRevPollTimer = null;
+        renderBookReview(d);
+        if (btn) { btn.disabled = false; btn.textContent = '生成复盘'; }
+      } else if (d.status === 'failed') {
+        clearInterval(bookRevPollTimer); bookRevPollTimer = null;
+        $('#bookRevReport').innerHTML = '<div class="empty">生成失败：' + esc(d.error || '未知错误') + '，请重试。</div>';
+        if (btn) { btn.disabled = false; btn.textContent = '生成复盘'; }
+      } else if (ticks % 5 === 0) {
+        $('#bookRevReport').innerHTML = '<div class="loading">AI 正在通读你的划线、想法并撰写复盘…（约需 1 分钟，请勿关闭本页）</div>';
+      }
+    } catch (e) {
+      clearInterval(bookRevPollTimer); bookRevPollTimer = null;
+      $('#bookRevReport').innerHTML = '<div class="empty">生成未完成，请点「生成复盘」重试。</div>';
+      if (btn) { btn.disabled = false; btn.textContent = '生成复盘'; }
+    }
+  }, 3000);
+}
+$('#bookRevSearch').addEventListener('input', e => { bookRevSelected = null; renderBookRevSuggest(e.target.value); });
+$('#bookRevSearch').addEventListener('focus', e => renderBookRevSuggest(e.target.value));
+$('#bookRevSuggest').addEventListener('click', e => {
+  const it = e.target.closest('.suggest-item');
+  if (!it) return;
+  selectBookRev(it.dataset.id, it.dataset.title);
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.toolbar')) $('#bookRevSuggest').style.display = 'none';
+});
+$('#bookRevGen').onclick = async () => {
+  const q = $('#bookRevSearch').value.trim();
+  if (!bookRevSelected) {
+    const matches = bookRevBooks.filter(b => (b.title || '') === q || (b.title || '').toLowerCase() === q.toLowerCase());
+    if (matches.length === 1) { bookRevSelected = { book_id: matches[0].book_id, title: matches[0].title }; }
+    else if (matches.length > 1) { alert('有多本同名书，请从下拉里点选一本。'); return; }
+    else { alert('没找到这本「已读完」的书（书名需与书架一致，且做过划线/想法）。'); return; }
+  }
+  const bookId = bookRevSelected.book_id;
+  const btn = $('#bookRevGen'); btn.disabled = true; btn.textContent = '生成中…';
+  $('#bookRevReport').innerHTML = '<div class="loading">AI 正在通读你的划线、想法并撰写复盘…</div>';
+  try {
+    const d = await api('/analysis/book-review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ book_id: bookId }) });
+    if (d.content) { renderBookReview(d); btn.disabled = false; btn.textContent = '生成复盘'; return; }
+    startBookRevPoll();
+  } catch (e) {
+    $('#bookRevReport').innerHTML = '<div class="empty">生成失败：' + esc(e.message) + '</div>';
+    btn.disabled = false; btn.textContent = '生成复盘';
+  }
+};
+$('#bookRevAll').onclick = async () => {
+  if (!confirm('将为所有「已读完」且做过笔记的书批量生成单本复盘，数量较多、耗时较长（可能数十分钟甚至更久），确定开始？')) return;
+  const btn = $('#bookRevAll'); btn.disabled = true;
+  $('#bookRevAllStatus').style.display = 'block';
+  try {
+    await api('/analysis/book-review-all', { method: 'POST' });
+    startBookRevAllPoll();
+  } catch (e) {
+    alert('启动失败：' + e.message);
+    btn.disabled = false;
+  }
+};
+function startBookRevAllPoll() {
+  const btn = $('#bookRevAll');
+  const st = $('#bookRevAllStatus');
+  const timer = setInterval(async () => {
+    try {
+      const s = await api('/analysis/book-review-all');
+      const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+      let line = `批量复盘进度：${s.done}/${s.total}（${pct}%）`;
+      if (s.current) line += `　当前：《${s.current.split('（')[0]}》`;
+      if (s.skipped) line += `　跳过已存在 ${s.skipped} 本`;
+      if (s.running === false && s.finished_at) {
+        clearInterval(timer);
+        if (btn) btn.disabled = false;
+        const fails = (s.results || []).filter(r => !r.ok);
+        line += fails.length ? `　完成，失败 ${fails.length} 本。` : '　全部完成 ✅';
+        st.innerHTML = line + (fails.length ? '<br>失败书目：' + fails.map(f => esc(f.title)).join('、') : '');
+        return;
+      }
+      st.textContent = line;
+    } catch (e) { /* 忽略瞬时错误 */ }
+  }, 3000);
+}
+loadBookRevBooks();
 
 // ---------- insights (阅读洞察) ----------
 let insLoaded = false;

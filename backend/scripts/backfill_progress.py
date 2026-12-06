@@ -19,7 +19,7 @@ async def main() -> None:
     if client is None:
         print("无法获取微信读书 Cookie，跳过回填")
         return
-    books, _ = await client.get_bookshelf()
+    books, _, _web_ok = await client.get_bookshelf()
     db = SessionLocal()
     updated = 0
     try:
