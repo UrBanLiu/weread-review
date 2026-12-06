@@ -27,7 +27,7 @@ BASE_URL = "https://weread.qq.com"
 # there with -2012. The API Key (Bearer token) is bound to the user's vid, so
 # identity is auto-injected; no manual userVid needed.
 GATEWAY_URL = "https://i.weread.qq.com/api/agent/gateway"
-SKILL_VERSION = "1.0.5"
+SKILL_VERSION = "1.0.6"
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -88,6 +88,11 @@ class SyncResult:
     thoughts: list[RawThought] = field(default_factory=list)
     chapters: dict[int, str] = field(default_factory=dict)  # chapterUid -> title
     progress: dict[str, dict] = field(default_factory=dict)  # bookId -> progress info
+    # Whether the per-book progress / finished / reading_time came from the web
+    # shelf (authoritative) vs. the gateway fallback (which only knows 0/100 and
+    # a misleading finishReading flag). When False, callers MUST NOT overwrite
+    # the stored progress/finished with the untrustworthy gateway values.
+    progress_trusted: bool = True
     errors: list[str] = field(default_factory=list)
 
 
@@ -162,28 +167,43 @@ class WeReadClient:
                 raise RuntimeError(
                     f"Skills API 错误: {data.get('errmsg')} (code={data.get('errcode')}) @ {api_name}"
                 )
-            if "upgrade_info" in data:
-                raise RuntimeError(f"Skills API 需要升级: {data.get('upgrade_info')}")
+            upgrade_info = data.get("upgrade_info")
+            if upgrade_info:
+                # 网关在提示升级的同时**已正常返回业务数据**（提示原文：
+                # "本次请求已正常处理…不要因升级提示重试本次请求"）。
+                # 早期这里直接 raise，会导致整次同步 1 秒内失败、books=0。
+                # 正确做法：仅记警告，继续使用本次回包数据。
+                logger.warning(
+                    "Skills API 有新版本 (%s -> %s) @ %s，本次回包数据仍有效，继续使用",
+                    upgrade_info.get("current_version"),
+                    upgrade_info.get("latest_version"),
+                    api_name,
+                )
         return data
 
     # ---- high level fetch helpers ------------------------------------------
 
-    async def get_bookshelf(self) -> tuple[list[BookInfo], dict[str, dict]]:
+    async def get_bookshelf(self) -> tuple[list[BookInfo], dict[str, dict], bool]:
         """Fetch the full bookshelf.
 
         Primary: web cookie API (richest — includes per-book `bookProgress`
         with real accumulated reading seconds + progress). Fallback: the
         Skills API gateway (`/shelf/sync`) when no cookie / cookie expired.
-        This is what makes the whole sync resilient to the -2012 "cookie
-        expired" error instead of aborting the run.
+
+        Returns ``(books, progress_map, web_succeeded)``. ``web_succeeded`` is
+        False when we fell back to the gateway, which means the per-book
+        progress / finished / reading_time values are NOT authoritative and
+        callers must not overwrite the stored web-derived values with them.
         """
         try:
-            return await self._get_bookshelf_web()
+            books, progress_map = await self._get_bookshelf_web()
+            return books, progress_map, True
         except Exception as exc:  # noqa: BLE001
             if not self.has_gateway:
                 raise
             logger.warning("web shelf failed, falling back to gateway: %s", exc)
-            return await self._get_bookshelf_gateway()
+            books, progress_map = await self._get_bookshelf_gateway()
+            return books, progress_map, False
 
     async def _get_bookshelf_web(self) -> tuple[list[BookInfo], dict[str, dict]]:
         data = await self._get("/web/shelf/sync")
@@ -535,10 +555,21 @@ class WeReadClient:
 
         # 1) Full shelf (metadata for all books -> reading calendar / book list)
         try:
-            result.books, result.progress = await self.get_bookshelf()
+            result.books, result.progress, web_ok = await self.get_bookshelf()
         except Exception as exc:  # noqa: BLE001
             result.errors.append(f"bookshelf failed: {exc}")
             return result
+        result.progress_trusted = web_ok
+        if not web_ok:
+            # The web shelf (which carries the real per-book progress %,
+            # finished flag and reading seconds) failed — almost always a
+            # -2012 expired cookie. The gateway fallback cannot supply those
+            # fields, so progress/reading-time will NOT be refreshed this run.
+            # Surface it loudly so the user knows why a book's % looks stale.
+            result.errors.append(
+                "微信读书 Cookie 已过期(-2012)，书架进度%/阅读时长本次未刷新"
+                "（请先在浏览器登录微信读书，CookieCloud 会自动同步新 Cookie 后重试）"
+            )
 
         # 2) Only books that actually have notes/highlights/thoughts need detail fetches
         try:
